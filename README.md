@@ -28,7 +28,15 @@ Physical keys map to configured colours in order. Last two keys are NEXT (with c
 `sudo systemctl status evs-cue evs-streamdeck`
 `journalctl -u evs-streamdeck -f`
 
-The HTTP service has no authentication or TLS: use only on an isolated trusted production network, never expose to the Internet. Anyone with network access can modify or clear the queue. Restrict port 8080 with network ACLs. Polling interval is 250 ms, not frame-accurate.
+Webconfig and write APIs require HTTP Basic authentication (username admin; initial password supplied separately). Monitor and read APIs remain public. Local Stream Deck queue actions are exempt. HTTP has no TLS; use only on an isolated trusted production network and restrict port 8080 with ACLs. Polling interval is 250 ms, not frame-accurate.
 
 ## Validation
 Initial implementation; physical Raspberry Pi, HDMI and Stream Deck acceptance testing required before live production.
+
+## Webconfig authentication / Lösenord
+Username / Användarnamn: `admin`. Change the initial password using `sudo systemctl edit evs-cue` and add:
+```ini
+[Service]
+Environment="EVS_CONFIG_PASSWORD=REPLACE_WITH_STRONG_PASSWORD"
+```
+Then run `sudo systemctl daemon-reload` and `sudo systemctl restart evs-cue evs-streamdeck`. Basic authentication is not encrypted over HTTP. Do not expose the service to untrusted networks. Authentication and local Stream Deck operation require acceptance testing.
