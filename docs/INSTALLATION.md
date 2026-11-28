@@ -119,7 +119,7 @@ Kön ligger i RAM och försvinner vid omstart av backend. Monitorpolling är 250
 
 ## 8. Säkerhet och drift
 
-HTTP-gränssnittet saknar autentisering och TLS. Alla som når port 8080 kan ändra konfiguration och kö. Använd ett isolerat produktions-VLAN och begränsa åtkomsten med brandvägg/ACL. Exponera aldrig porten mot Internet. Använd inte delade eller oskyddade nät.
+Webconfig och skrivande API-anrop kräver HTTP Basic-inloggning med användarnamn admin och initialt lösenord som meddelats separat. Monitor och läsande API är öppna. Lokala Stream Deck-kökommandon är undantagna. HTTP saknar TLS. Använd ett isolerat produktions-VLAN och begränsa åtkomsten med brandvägg/ACL. Exponera aldrig porten mot Internet. Använd inte delade eller oskyddade nät.
 
 Loggar:
 
@@ -150,3 +150,11 @@ sudo systemctl restart evs-cue evs-streamdeck
 Uppdatera även kioskwebbläsaren genom att ladda om sidan. Vid ändringar i systemtjänster eller USB-regler kan installationsscriptet behöva köras igen. Vid fel, återgå till tidigare verifierad commit, återställ kompatibla beroenden och data vid behov, starta om tjänsterna och upprepa acceptanstestet.
 
 Se även [README](../README.md).
+
+## Webconfig authentication / Lösenord
+Username / Användarnamn: `admin`. Change the initial password using `sudo systemctl edit evs-cue` and add:
+```ini
+[Service]
+Environment="EVS_CONFIG_PASSWORD=REPLACE_WITH_STRONG_PASSWORD"
+```
+Then run `sudo systemctl daemon-reload` and `sudo systemctl restart evs-cue evs-streamdeck`. Basic authentication is not encrypted over HTTP. Do not expose the service to untrusted networks. Authentication and local Stream Deck operation require acceptance testing.
