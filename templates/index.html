@@ -11,22 +11,119 @@
 #edit button[aria-pressed=true]{outline:2px solid #ffb74d}
 #deck-help,#editor-status{font-size:16px;font-weight:normal}
 #editor-status{min-height:1em;color:#ffb74d}
-</style></head><body><header><img id="logo" hidden><span>EVS Cue</span><span id="status"></span><span id="count"></span></header>
-{% if admin %}<section><a href="/monitor">Monitor</a><div id="controls"></div><button onclick="act('next')">NEXT</button><button onclick="act('clear')">CLEAR</button><hr>
-<h2>Colour configuration</h2>
-<div id="presets" aria-label="Common colours"></div>
-<div id="deck-picker">
-  <label for="deck-size">Stream Deck preview</label>
-  <select id="deck-size">
-    <option value="mini">Mini · 6 keys</option>
-    <option value="standard" selected>Standard / MK.2 · 15 keys</option>
-    <option value="xl">XL · 32 keys</option>
-  </select>
+
+/* Webconfig chrome and controls */
+body.webconfig{--rail:#151b3b;--workspace:#0e1329;--panel:#171f3d;--line:#2c3659;--muted:#a5b1cf;--text:#f4f6ff;--accent:#6babff;margin:0;background:var(--workspace);color:var(--text);font:400 14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color-scheme:dark}
+.config-shell{display:grid;grid-template-columns:172px minmax(0,1fr);min-height:100vh;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.config-rail{background:var(--rail);border-right:1px solid var(--line)}
+.config-brand{display:flex;align-items:center;justify-content:center;padding:20px 14px;border-bottom:1px solid var(--line)}
+.config-brand img{display:block;width:102px;height:auto}
+.config-nav{display:grid;gap:5px;padding:14px 10px}
+.config-nav a{padding:8px 12px;border-radius:6px;text-decoration:none;color:var(--muted)}
+.config-nav a:hover{background:#202a50;color:var(--text)}
+.config-nav [aria-current]{border-left:3px solid #3985ed;padding-left:9px;background:#20294d;color:var(--text);font-weight:650}
+.config-frame{min-width:0}
+.config-header{min-height:67px;display:flex;gap:16px;align-items:center;padding:12px clamp(16px,3vw,38px);background:var(--rail);border-bottom:1px solid var(--line)}
+.config-header h1{margin:0;font-size:20px;font-weight:680;line-height:1.2}
+.config-header p{margin:3px 0 0;color:var(--muted)}
+.config-header #logo{max-width:112px;max-height:34px;object-fit:contain}
+.config-header #count{margin-left:auto;white-space:nowrap;padding:4px 11px;border:1px solid #344778;border-radius:20px;background:#202b52;color:#dce7ff;font-variant-numeric:tabular-nums;font-size:12px;font-weight:700}
+.config-content{display:grid;gap:15px;max-width:1440px;margin:0 auto;padding:clamp(14px,3vw,32px)}
+.config-panel{min-width:0;padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.config-panel h2{margin:0 0 12px;font-size:16px;font-weight:670}
+.config-actions,.config-upload{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.config-actions + .config-actions{margin-top:12px}
+.webconfig button,.webconfig input,.webconfig select{font:inherit;color:var(--text);background:#111831;border:1px solid #374468;border-radius:6px;margin:0;padding:7px 11px;min-height:34px}
+.webconfig button{font-weight:600;cursor:pointer}
+.webconfig button:hover:not(:disabled){border-color:var(--accent)}
+.webconfig :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.webconfig button.primary{background:#1755a8;border-color:#4b8de1;color:white}
+.webconfig button.clear{color:#ffc4cb;border-color:#704653;background:#33223a}
+.webconfig #deck-picker{margin-top:14px;justify-content:space-between}
+.webconfig #deck-picker label{font-weight:620}
+.webconfig #deck-help,.webconfig #editor-status{font-size:13px;color:var(--muted);margin:9px 0}
+.webconfig #presets{gap:6px}
+.webconfig #deck-preview{margin-top:12px;background:#10162c;border-color:#344065}
+.webconfig .deck-key{border-color:#485576;font-size:clamp(9px,2vw,13px);padding:3px;min-height:0;line-height:1.2}
+.config-deck-editor{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,0.85fr);align-items:start;gap:18px}
+.config-editor{border-left:1px solid var(--line);padding-left:18px;min-width:0}
+.config-editor h3{margin:0 0 10px;font-size:13px;color:var(--muted);font-weight:650}
+.webconfig #edit{display:grid;gap:6px;margin:0 0 12px}
+.webconfig #edit > div{display:grid;grid-template-columns:minmax(0,1fr) 32px auto auto;gap:5px;align-items:center}
+.webconfig #edit input[type=color]{width:32px;padding:3px;cursor:pointer}
+.webconfig #edit input[type=text],.webconfig #edit input:not([type]){min-width:0;width:100%}
+.webconfig #edit button{padding-inline:7px;font-size:12px}
+.webconfig input[type=file]{max-width:100%;min-width:0}
+@media(max-width:1050px){.config-deck-editor{grid-template-columns:1fr}.config-editor{border-left:0;border-top:1px solid var(--line);padding:14px 0 0}}
+@media(max-width:650px){.config-shell{grid-template-columns:1fr}.config-rail{display:flex;align-items:center;border-right:0;border-bottom:1px solid var(--line)}.config-brand{padding:8px 14px;border:0}.config-brand img{width:65px}.config-nav{display:flex;flex-wrap:wrap;padding:6px}.config-nav a{padding-block:5px}.config-content{padding:12px}.config-panel{padding:12px}.config-header #logo{max-width:70px}.config-header{gap:8px}.webconfig #deck-preview{gap:4px;padding:6px}.webconfig .deck-key{padding:1px}}
+</style></head><body class="{{ 'webconfig' if admin else 'monitor' }}">
+{% if admin %}
+<div class="config-shell">
+  <aside class="config-rail">
+    <div class="config-brand"><img alt="NEP" width="177" height="94" src="data:image/png;base64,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"></div>
+    <nav class="config-nav" aria-label="EVS Cue">
+      <a href="/config" aria-current="page">Webconfig</a>
+      <a href="/monitor">Browser monitor</a>
+    </nav>
+  </aside>
+  <div class="config-frame">
+    <div class="config-header">
+      <div><h1>EVS Cue</h1><p>Web configuration</p></div>
+      <img id="logo" alt="Uploaded cue logo" hidden>
+      <span id="status" role="status"></span>
+      <span id="count"></span>
+    </div>
+    <main class="config-content">
+      <section class="config-panel" aria-labelledby="queue-title">
+        <h2 id="queue-title">Queue controls</h2>
+        <div id="controls" class="config-actions"></div>
+        <div class="config-actions">
+          <button class="primary" onclick="act('next')">NEXT</button>
+          <button class="clear" onclick="act('clear')">CLEAR</button>
+        </div>
+      </section>
+      <section class="config-panel" aria-labelledby="deck-title">
+        <h2 id="deck-title">Stream Deck configuration</h2>
+        <div class="config-deck-editor">
+          <div>
+            <div id="presets" aria-label="Common colours"></div>
+            <div id="deck-picker">
+              <label for="deck-size">Stream Deck preview</label>
+              <select id="deck-size">
+                <option value="mini">Mini · 6 keys</option>
+                <option value="standard" selected>Standard / MK.2 · 15 keys</option>
+                <option value="xl">XL · 32 keys</option>
+              </select>
+            </div>
+            <p id="deck-help">Drag a preset or colour onto a key, or use Move and select a key. Click a preset to add it at the end.</p>
+            <div id="deck-preview" aria-label="Stream Deck keys" aria-describedby="deck-help"></div>
+          </div>
+          <div class="config-editor">
+            <h3>Colour order</h3>
+            <div id="edit"></div>
+            <div class="config-actions">
+              <button onclick="addRow()">Add button</button>
+              <button class="primary" onclick="save()">Save configuration</button>
+            </div>
+            <p id="editor-status" role="status"></p>
+          </div>
+        </div>
+      </section>
+      <section class="config-panel" aria-labelledby="logo-title">
+        <h2 id="logo-title">Monitor logo</h2>
+        <div class="config-upload">
+          <input id="png" type="file" accept="image/png" aria-label="PNG logo">
+          <button onclick="upload()">Upload PNG</button>
+          <button onclick="removeLogo()">Remove logo</button>
+        </div>
+      </section>
+    </main>
+  </div>
 </div>
-<p id="deck-help">Drag a preset or colour onto a key, or use Move and select a key. Colours fill keys in order. Click a preset to add it at the end.</p>
-<div id="deck-preview" aria-label="Stream Deck keys" aria-describedby="deck-help"></div>
-<p id="editor-status" role="status"></p>
-<div id="edit"></div><button onclick="addRow()">Add button</button><button onclick="save()">Save configuration</button><hr><input id="png" type="file" accept="image/png"><button onclick="upload()">Upload PNG</button><button onclick="removeLogo()">Remove logo</button></section>{% else %}<main id="queue"></main>{% endif %}
+{% else %}
+<header><img id="logo" alt="Uploaded cue logo" hidden><span>EVS Cue</span><span id="status"></span><span id="count"></span></header>
+<main id="queue"></main>
+{% endif %}
 <script>
 const admin={{ admin|tojson }};let initialized=false;
 async function api(path,method='GET',body){let r=await fetch(path,{method,cache:'no-store',headers:body instanceof FormData?{}:{'Content-Type':'application/json'},body:body instanceof FormData?body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw Error(await r.text());return r.json()}
@@ -35,7 +132,7 @@ function contrast(c){let n=parseInt(c.slice(1),16);return ((n>>16)*299+((n>>8)&2
 const presets = [
     ['RED','#e53935'], ['GREEN','#43a047'], ['BLUE','#1565c0'],
     ['YELLOW','#ffeb3b'], ['ORANGE','#fb8c00'], ['PURPLE','#8e24aa'],
-    ['WHITE','#ffffff'], ['BLACK','#000000'], ['CYAN','#00ffff'],
+    ['WHITE','#ffffff'], ['Brown','#8b4513'], ['Pink','#ff82b2'], ['CYAN','#00ffff'],
     ['MAGENTA','#d81b60'], ['Gold','#ffd700'], ['Silver','#c0c0c0']
 ].map(([name,color])=>({name,color}));
 const deckSizes = {mini:[3,6],standard:[5,15],xl:[8,32]};
