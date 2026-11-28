@@ -1,6 +1,6 @@
-import os, json, re, threading, io
+import os, json, re, threading, io, hmac
 from pathlib import Path
-from flask import Flask, request, jsonify, send_file, render_template
+from flask import Flask, request, jsonify, send_file, render_template, Response
 from PIL import Image
 app=Flask(__name__)
 app.config['MAX_CONTENT_LENGTH']=4*1024*1024
@@ -9,6 +9,27 @@ lock=threading.RLock()
 defaults=[{'name':n,'color':c} for n,c in [('RED','#e53935'),('GREEN','#43a047'),('BLUE','#1565c0'),('YELLOW','#ffeb3b'),('ORANGE','#fb8c00'),('PURPLE','#8e24aa'),('WHITE','#ffffff')]]
 config=json.loads((data/'config.json').read_text()) if (data/'config.json').exists() else defaults
 queue=[]
+PASSWORD=os.getenv('EVS_CONFIG_PASSWORD','sajlor')
+@app.before_request
+def protect_config():
+    protected = request.path.rstrip('/') == '/config' or (request.path.startswith('/api/') and request.method not in ('GET','HEAD','OPTIONS'))
+    if not protected:
+        return
+    # Local Stream Deck worker may submit JSON queue actions only.
+    if (request.path == '/api/action' and request.method == 'POST'
+        and request.remote_addr == '127.0.0.1' and request.is_json
+        and request.headers.get('X-EVS-Local') == 'streamdeck'
+        and not request.headers.get('Origin')):
+        return
+    auth=request.authorization
+    if auth and auth.type == 'basic' and auth.username == 'admin' and hmac.compare_digest((auth.password or '').encode(), PASSWORD.encode()):
+        if request.method not in ('GET','HEAD','OPTIONS'):
+            origin=request.headers.get('Origin')
+            if origin and origin != request.host_url.rstrip('/'):
+                return jsonify(error='Invalid origin'),403
+        return
+    return Response('Authentication required',401,{'WWW-Authenticate':'Basic realm="EVS Cue Webconfig", charset="UTF-8"'})
+
 @app.get('/')
 @app.get('/monitor')
 def monitor(): return render_template('index.html', admin=False)
