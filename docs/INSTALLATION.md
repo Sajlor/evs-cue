@@ -109,7 +109,7 @@ På labwc eller annan miljö som inte använder XDG-autostart, konfigurera motsv
 - [ ] Fler än sju cues ger korrekt totalräknare och FIFO-beteende.
 - [ ] Fjärrmonitor och HDMI visar samma kö.
 - [ ] Ändrade färger och PNG-logotyp överlever omstart.
-- [ ] Logotypbyte kontrolleras på alla redan öppna monitorer; ladda om sidan vid behov.
+- [ ] Logotypbyte visas på alla redan öppna monitorer utan att sidan laddas om.
 - [ ] Stream Deck fungerar efter ur- och återinkoppling.
 - [ ] Kiosk startar automatiskt efter omstart.
 - [ ] Nätverksavbrott och återanslutning testas.

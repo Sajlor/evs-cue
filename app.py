@@ -1,10 +1,11 @@
 import os, json, re, threading, io, hmac
 from pathlib import Path
-from flask import Flask, request, jsonify, send_file, render_template, Response
+from flask import Flask, abort, request, jsonify, send_file, render_template, Response
 from PIL import Image
 app=Flask(__name__)
 app.config['MAX_CONTENT_LENGTH']=4*1024*1024
 data=Path(os.getenv('EVS_DATA','data')); data.mkdir(parents=True,exist_ok=True)
+logo_path = data.resolve() / 'logo.png'
 lock=threading.RLock()
 defaults=[{'name':n,'color':c} for n,c in [('RED','#e53935'),('GREEN','#43a047'),('BLUE','#1565c0'),('YELLOW','#ffeb3b'),('ORANGE','#fb8c00'),('PURPLE','#8e24aa'),('WHITE','#ffffff')]]
 config=json.loads((data/'config.json').read_text()) if (data/'config.json').exists() else defaults
@@ -37,7 +38,15 @@ def monitor(): return render_template('index.html', admin=False)
 def settings(): return render_template('index.html', admin=True)
 @app.get('/api/state')
 def state():
-    with lock: return jsonify(queue=queue,buttons=config,logo=(data/'logo.png').exists())
+    with lock:
+        try:
+            stat = logo_path.stat()
+        except FileNotFoundError:
+            logo_version = None
+        else:
+            logo_version = f'{stat.st_ino}-{stat.st_mtime_ns}'
+        return jsonify(queue=queue, buttons=config, logo=logo_version is not None,
+                       logo_version=logo_version)
 @app.post('/api/action')
 def action():
     body=request.get_json(silent=True) or {}
@@ -70,12 +79,17 @@ def logo_upload():
         if im.format!='PNG' or im.width*im.height>4000000: raise ValueError()
         im.thumbnail((1200,300)); out=io.BytesIO(); im.convert('RGBA').save(out,format='PNG')
         with lock:
-            tmp=data/'logo.tmp'; tmp.write_bytes(out.getvalue()); tmp.replace(data/'logo.png')
+            tmp=data/'logo.tmp'; tmp.write_bytes(out.getvalue()); tmp.replace(logo_path)
     except Exception: return jsonify(error='Invalid PNG'),400
     return jsonify(ok=True)
 @app.get('/logo.png')
-def logo(): return send_file(data/'logo.png',max_age=0)
+def logo():
+    with lock:
+        try:
+            return send_file(logo_path, max_age=0)
+        except FileNotFoundError:
+            abort(404)
 @app.delete('/api/logo')
 def logo_delete():
-    with lock: (data/'logo.png').unlink(missing_ok=True)
+    with lock: logo_path.unlink(missing_ok=True)
     return jsonify(ok=True)

@@ -1,0 +1,86 @@
+import base64
+import io
+import os
+import tempfile
+import unittest
+from contextlib import ExitStack
+from pathlib import Path
+from unittest.mock import patch
+
+from PIL import Image
+
+
+class CueWorkflowTest(unittest.TestCase):
+    def setUp(self):
+        fixtures = ExitStack()
+        self.addCleanup(fixtures.close)
+        data = Path(fixtures.enter_context(tempfile.TemporaryDirectory()))
+        fixtures.enter_context(patch.dict(os.environ, EVS_DATA=str(data)))
+        import app as server
+
+        fixtures.enter_context(patch.multiple(
+            server, data=data, logo_path=data / 'logo.png',
+            config=server.defaults, queue=[], PASSWORD='test-password',
+        ))
+        self.client = server.app.test_client()
+        token = base64.b64encode(b'admin:test-password').decode()
+        self.admin = {'Authorization': f'Basic {token}'}
+        self.deck = {'X-EVS-Local': 'streamdeck'}
+
+    def state(self):
+        return self.client.get('/api/state').get_json()
+
+    def act(self, action, index=None):
+        response = self.client.post(
+            '/api/action', json={'action': action, 'index': index}, headers=self.deck
+        )
+        self.assertEqual(response.status_code, 200)
+
+    def test_web_config_and_stream_deck_fifo(self):
+        self.assertEqual(self.client.get('/config').status_code, 401)
+        self.assertEqual(self.client.get('/config', headers=self.admin).status_code, 200)
+        self.assertEqual(self.client.get('/monitor').status_code, 200)
+
+        buttons = [{'name': 'RED', 'color': '#ff0000'}, {'name': 'BLUE', 'color': '#0000ff'}]
+        saved = self.client.post('/api/config', json=buttons, headers=self.admin)
+        self.assertEqual(saved.status_code, 200)
+        self.assertEqual(self.state()['buttons'], buttons)
+        for index in [0, 1] * 4:
+            self.act('add', index)
+        self.assertEqual(self.state()['queue'], buttons * 4)
+        self.act('next')
+        self.assertEqual(self.state()['queue'], (buttons * 4)[1:])
+        self.act('clear')
+        self.assertEqual(self.state()['queue'], [])
+
+    def upload(self, color):
+        image = io.BytesIO()
+        Image.new('RGBA', (2, 2), color).save(image, 'PNG')
+        image.seek(0)
+        response = self.client.post('/api/logo', data={'logo': (image, 'logo.png')}, headers=self.admin)
+        self.assertEqual(response.status_code, 200)
+        state = self.state()
+        self.assertTrue(state['logo'])
+        self.assertIsNotNone(state['logo_version'])
+        with self.client.get(f"/logo.png?v={state['logo_version']}") as response:
+            self.assertEqual(response.status_code, 200)
+            with Image.open(io.BytesIO(response.data)) as uploaded:
+                self.assertEqual(uploaded.getpixel((0, 0)), color)
+        return state['logo_version']
+
+    def test_logo_replacement_and_removal(self):
+        self.assertIsNone(self.state()['logo_version'])
+        self.assertEqual(self.client.get('/logo.png').status_code, 404)
+        first = self.upload((255, 0, 0, 255))
+        self.assertEqual(self.state()['logo_version'], first)
+        second = self.upload((0, 0, 255, 255))
+        self.assertNotEqual(second, first)
+        invalid = self.client.post(
+            '/api/logo', data={'logo': (io.BytesIO(b'invalid'), 'logo.png')}, headers=self.admin
+        )
+        self.assertEqual(invalid.status_code, 400)
+        self.assertEqual(self.state()['logo_version'], second)
+        self.assertEqual(self.client.delete('/api/logo', headers=self.admin).status_code, 200)
+        self.assertFalse(self.state()['logo'])
+        self.assertIsNone(self.state()['logo_version'])
+        self.assertEqual(self.client.get('/logo.png').status_code, 404)
