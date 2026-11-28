@@ -29,6 +29,12 @@ body.webconfig{--rail:#151b3b;--workspace:#0e1329;--panel:#171f3d;--line:#2c3659
 .config-header #logo{max-width:112px;max-height:34px;object-fit:contain}
 .config-header #count{margin-left:auto;white-space:nowrap;padding:4px 11px;border:1px solid #344778;border-radius:20px;background:#202b52;color:#dce7ff;font-variant-numeric:tabular-nums;font-size:12px;font-weight:700}
 .config-content{display:grid;gap:15px;max-width:1440px;margin:0 auto;padding:clamp(14px,3vw,32px)}
+.config-content[hidden]{display:none}
+.config-about{max-width:640px;width:100%}
+.config-about dl{margin:0}
+.config-about dl div{display:grid;grid-template-columns:minmax(95px,1fr) 2fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.config-about dt{color:var(--muted)}
+.config-about dd{margin:0}
 .config-panel{min-width:0;padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
 .config-panel h2{margin:0 0 12px;font-size:16px;font-weight:670}
 .config-actions,.config-upload{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -77,18 +83,19 @@ body.monitor{--monitor-navy:#151b3b;--monitor-background:#0e1329;--monitor-borde
   <aside class="config-rail">
     <div class="config-brand"><img alt="NEP" width="658" height="355" src="{{ url_for('static', filename='nep-logo.svg') }}"></div>
     <nav class="config-nav" aria-label="EVS Cue">
-      <a href="/config" aria-current="page">Webconfig</a>
+      <a id="config-nav-link" href="#webconfig" aria-current="page">Webconfig</a>
+      <a id="about-nav-link" href="#about">About</a>
       <a href="/monitor">Browser monitor</a>
     </nav>
   </aside>
   <div class="config-frame">
     <div class="config-header">
-      <div><h1>EVS Cue</h1><p>Web configuration</p></div>
+      <div><h1>EVS Cue</h1><p id="config-subtitle">Web configuration</p></div>
       <img id="logo" alt="Uploaded cue logo" hidden>
       <span id="status" role="status"></span>
       <span id="count"></span>
     </div>
-    <main class="config-content">
+    <main id="webconfig" class="config-content">
       <section class="config-panel" aria-labelledby="queue-title">
         <h2 id="queue-title">Queue controls</h2>
         <div id="controls" class="config-actions"></div>
@@ -133,6 +140,16 @@ body.monitor{--monitor-navy:#151b3b;--monitor-background:#0e1329;--monitor-borde
           <button onclick="upload()">Upload PNG</button>
           <button onclick="removeLogo()">Remove logo</button>
         </div>
+      </section>
+    </main>
+    <main id="about" class="config-content" hidden>
+      <section class="config-panel config-about" aria-labelledby="about-title">
+        <h2 id="about-title">About EVS Cue</h2>
+        <dl>
+          <div><dt>Version</dt><dd>v0.1</dd></div>
+          <div><dt>Release date</dt><dd><time datetime="2026-11-28">28 November 2026</time></dd></div>
+          <div><dt>Publisher</dt><dd>NEP Sweden AB</dd></div>
+        </dl>
       </section>
     </main>
   </div>
@@ -309,6 +326,22 @@ function renderDeck(){
 }
 
 if(admin){
+    const configPage=document.querySelector('#webconfig');
+    const aboutPage=document.querySelector('#about');
+    const configLink=document.querySelector('#config-nav-link');
+    const aboutLink=document.querySelector('#about-nav-link');
+    function selectConfigPage(){
+        const showAbout=window.location.hash==='#about';
+        aboutPage.hidden=!showAbout;
+        configPage.hidden=showAbout;
+        const currentLink=showAbout?aboutLink:configLink;
+        const otherLink=showAbout?configLink:aboutLink;
+        currentLink.setAttribute('aria-current','page');
+        otherLink.removeAttribute('aria-current');
+        document.querySelector('#config-subtitle').textContent=showAbout?'About':'Web configuration';
+    }
+    window.addEventListener('hashchange',selectConfigPage);
+    selectConfigPage();
     document.querySelector('#deck-size').onchange=renderDeck;
     presets.forEach((preset,index)=>{
         const button=document.createElement('button');
