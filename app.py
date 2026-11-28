@@ -1,0 +1,60 @@
+import os, json, re, threading, io
+from pathlib import Path
+from flask import Flask, request, jsonify, send_file, render_template
+from PIL import Image
+app=Flask(__name__)
+app.config['MAX_CONTENT_LENGTH']=4*1024*1024
+data=Path(os.getenv('EVS_DATA','data')); data.mkdir(parents=True,exist_ok=True)
+lock=threading.RLock()
+defaults=[{'name':n,'color':c} for n,c in [('RED','#e53935'),('GREEN','#43a047'),('BLUE','#1565c0'),('YELLOW','#ffeb3b'),('ORANGE','#fb8c00'),('PURPLE','#8e24aa'),('WHITE','#ffffff')]]
+config=json.loads((data/'config.json').read_text()) if (data/'config.json').exists() else defaults
+queue=[]
+@app.get('/')
+@app.get('/monitor')
+def monitor(): return render_template('index.html', admin=False)
+@app.get('/config')
+def settings(): return render_template('index.html', admin=True)
+@app.get('/api/state')
+def state():
+    with lock: return jsonify(queue=queue,buttons=config,logo=(data/'logo.png').exists())
+@app.post('/api/action')
+def action():
+    body=request.get_json(silent=True) or {}
+    with lock:
+        cmd=body.get('action')
+        if cmd=='next':
+            if queue: queue.pop(0)
+        elif cmd=='clear': queue.clear()
+        elif cmd=='add':
+            i=body.get('index')
+            if type(i)!=int or not 0<=i<len(config): return jsonify(error='Invalid button'),400
+            if len(queue)>=500: return jsonify(error='Queue full'),409
+            queue.append(dict(config[i]))
+        else: return jsonify(error='Invalid action'),400
+    return jsonify(ok=True)
+@app.post('/api/config')
+def save():
+    global config
+    items=request.get_json(silent=True)
+    if not isinstance(items,list) or not 1<=len(items)<=30: return jsonify(error='Invalid list'),400
+    for item in items:
+        if not isinstance(item,dict) or not isinstance(item.get('name'),str) or not 1<=len(item['name'])<=40 or not isinstance(item.get('color'),str) or not re.fullmatch(r'#[0-9a-fA-F]{6}',item['color']): return jsonify(error='Invalid button'),400
+    with lock:
+        tmp=data/'config.tmp'; tmp.write_text(json.dumps(items)); tmp.replace(data/'config.json'); config=items
+    return jsonify(ok=True)
+@app.post('/api/logo')
+def logo_upload():
+    try:
+        im=Image.open(request.files['logo'].stream)
+        if im.format!='PNG' or im.width*im.height>4000000: raise ValueError()
+        im.thumbnail((1200,300)); out=io.BytesIO(); im.convert('RGBA').save(out,format='PNG')
+        with lock:
+            tmp=data/'logo.tmp'; tmp.write_bytes(out.getvalue()); tmp.replace(data/'logo.png')
+    except Exception: return jsonify(error='Invalid PNG'),400
+    return jsonify(ok=True)
+@app.get('/logo.png')
+def logo(): return send_file(data/'logo.png',max_age=0)
+@app.delete('/api/logo')
+def logo_delete():
+    with lock: (data/'logo.png').unlink(missing_ok=True)
+    return jsonify(ok=True)
