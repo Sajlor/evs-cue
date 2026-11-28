@@ -7,7 +7,7 @@ def callback(deck,key,pressed):
     if not pressed: return
     n=deck.key_count()
     body={'action':'next' if key==n-2 else 'clear' if key==n-1 else 'add','index':key}
-    try: requests.post(BASE+'/api/action',json=body,timeout=2).raise_for_status()
+    try: requests.post(BASE+'/api/action',json=body,headers={'X-EVS-Local':'streamdeck'},timeout=2).raise_for_status()
     except requests.RequestException as e: print(e,flush=True)
 def paint(deck,items,count):
     n=deck.key_count()
