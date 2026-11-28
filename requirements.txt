@@ -1,0 +1,5 @@
+Flask>=3.0,<4
+waitress>=3,<4
+Pillow>=10,<13
+requests>=2.31,<3
+streamdeck>=0.9,<1
