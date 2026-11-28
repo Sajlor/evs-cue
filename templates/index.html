@@ -47,6 +47,8 @@ body.webconfig{--rail:#151b3b;--workspace:#0e1329;--panel:#171f3d;--line:#2c3659
 .webconfig .deck-key{border-color:#485576;font-size:clamp(9px,2vw,13px);padding:3px;min-height:0;line-height:1.2}
 .config-deck-editor{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,0.85fr);align-items:start;gap:18px}
 .config-editor{border-left:1px solid var(--line);padding-left:18px;min-width:0}
+.config-editor .name-help{margin:0 0 10px;color:var(--muted);font-size:12px}
+.webconfig #edit input::placeholder{color:var(--muted);opacity:1}
 .config-editor h3{margin:0 0 10px;font-size:13px;color:var(--muted);font-weight:650}
 .webconfig #edit{display:grid;gap:6px;margin:0 0 12px}
 .webconfig #edit > div{display:grid;grid-template-columns:minmax(0,1fr) 32px auto auto;gap:5px;align-items:center}
@@ -113,9 +115,11 @@ body.monitor{--monitor-navy:#151b3b;--monitor-background:#0e1329;--monitor-borde
           </div>
           <div class="config-editor">
             <h3>Colour order</h3>
+            <p class="name-help">Type a custom name or leave the field blank to use the colour’s default.</p>
             <div id="edit"></div>
             <div class="config-actions">
               <button onclick="addRow()">Add button</button>
+              <button onclick="clearNames()">Clear Names</button>
               <button class="primary" onclick="save()">Save configuration</button>
             </div>
             <p id="editor-status" role="status"></p>
@@ -161,7 +165,22 @@ let deckCount = 0;
 
 function editorRows(){return [...document.querySelector('#edit').children]}
 
-function addRow(button={name:'NEW',color:'#888888'}, index=editorRows().length){
+function colourName(color){
+    const hex=color.toLowerCase();
+    return presets.find(preset=>preset.color===hex)?.name ?? hex.toUpperCase();
+}
+
+function rowName(row){
+    return row.children[0].value.trim() || colourName(row.children[1].value);
+}
+
+function clearNames(){
+    editorRows().forEach(row=>{row.children[0].value=''});
+    renderDeck();
+    document.querySelector('#editor-status').textContent='Default names restored. Save configuration to apply them.';
+}
+
+function addRow(button={color:'#888888'}, index=editorRows().length){
     const editor = document.querySelector('#edit');
     if(editor.children.length>=maxButtons){
         document.querySelector('#editor-status').textContent='Up to 30 colour buttons can be saved.';
@@ -172,13 +191,22 @@ function addRow(button={name:'NEW',color:'#888888'}, index=editorRows().length){
     const color=document.createElement('input');
     const move=document.createElement('button');
     const remove=document.createElement('button');
-    name.value=button.name;
     name.maxLength=40;
-    name.setAttribute('aria-label','Colour name');
     color.type='color';
     color.value=button.color;
     color.setAttribute('aria-label','Key colour');
-    name.oninput=color.oninput=renderDeck;
+    function updateDefaultName(){
+        const defaultName=colourName(color.value);
+        name.placeholder=defaultName;
+        name.setAttribute('aria-label','Name for '+defaultName);
+    }
+    updateDefaultName();
+    name.value=button.name===name.placeholder?'':(button.name ?? '');
+    name.oninput=renderDeck;
+    color.oninput=()=>{
+        updateDefaultName();
+        renderDeck();
+    };
     move.textContent='Move';
     move.draggable=true;
     move.ondragstart=event=>startDrag(event,{row:editorRows().indexOf(row)});
@@ -238,7 +266,7 @@ function renderDeck(){
     rows.forEach(row=>{
         const move=row.children[2];
         move.setAttribute('aria-pressed',String(row===selectedRow));
-        move.setAttribute('aria-label','Move '+row.children[0].value);
+        move.setAttribute('aria-label','Move '+rowName(row));
     });
     for(let index=0;index<total;index++){
         const key=document.createElement('button');
@@ -251,7 +279,7 @@ function renderDeck(){
             key.style.background='#383a40';
             key.style.color='white';
         }else{
-            const name=row?.children[0].value || '';
+            const name=row?rowName(row):'';
             const color=row?.children[1].value || '#17181c';
             key.textContent=name.slice(0,20) || '—';
             if(name)key.title=name;
@@ -294,7 +322,7 @@ if(admin){
         document.querySelector('#presets').append(button);
     });
 }
-async function save(){try{await api('/api/config','POST',[...document.querySelector('#edit').children].map(r=>({name:r.children[0].value,color:r.children[1].value})));initialized=false;await refresh();document.querySelector('#editor-status').textContent='Configuration saved.'}catch(e){alert(e.message)}}
+async function save(){try{await api('/api/config','POST',editorRows().map(row=>({name:rowName(row),color:row.children[1].value})));initialized=false;await refresh();document.querySelector('#editor-status').textContent='Configuration saved.'}catch(e){alert(e.message)}}
 async function upload(){try{let f=new FormData();f.append('logo',document.querySelector('#png').files[0]);await api('/api/logo','POST',f);await refresh()}catch(e){alert(e.message)}}
 async function removeLogo(){try{await api('/api/logo','DELETE');await refresh()}catch(e){alert(e.message)}}
 let displayedCues;
