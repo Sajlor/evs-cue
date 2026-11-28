@@ -56,6 +56,19 @@ body.webconfig{--rail:#151b3b;--workspace:#0e1329;--panel:#171f3d;--line:#2c3659
 .webconfig input[type=file]{max-width:100%;min-width:0}
 @media(max-width:1050px){.config-deck-editor{grid-template-columns:1fr}.config-editor{border-left:0;border-top:1px solid var(--line);padding:14px 0 0}}
 @media(max-width:650px){.config-shell{grid-template-columns:1fr}.config-rail{display:flex;align-items:center;border-right:0;border-bottom:1px solid var(--line)}.config-brand{padding:8px 14px;border:0}.config-brand img{width:65px}.config-nav{display:flex;flex-wrap:wrap;padding:6px}.config-nav a{padding-block:5px}.config-content{padding:12px}.config-panel{padding:12px}.config-header #logo{max-width:70px}.config-header{gap:8px}.webconfig #deck-preview{gap:4px;padding:6px}.webconfig .deck-key{padding:1px}}
+
+/* Full-screen HDMI and browser monitor */
+body.monitor{--monitor-navy:#151b3b;--monitor-background:#0e1329;--monitor-border:#344067;margin:0;height:100vh;height:100dvh;display:grid;grid-template-rows:11% minmax(0,1fr);overflow:hidden;background:var(--monitor-background);color:#f4f6ff;font:400 16px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.monitor .monitor-header{height:auto;min-width:0;gap:clamp(8px,2vw,36px);padding:0 2.4vw;background:var(--monitor-navy);border-bottom:1px solid var(--monitor-border)}
+.monitor .monitor-header img{width:clamp(44px,8vw,150px);height:78%;max-width:none;max-height:none;object-fit:contain;object-position:left center}
+.monitor .monitor-title{font-size:clamp(13px,2.25vw,44px);font-weight:720;white-space:nowrap}
+.monitor #status:empty{display:none}
+.monitor #status{font-size:clamp(10px,1.4vw,24px)}
+.monitor #count{margin-left:auto;white-space:nowrap;padding:.25em .7em;border:1px solid #3a4c78;border-radius:2em;background:#202b52;font-size:clamp(11px,1.55vw,26px);font-variant-numeric:tabular-nums}
+.monitor #count b{margin-left:.3em}
+.monitor #monitor-clock{min-width:8ch;color:#a5b1cf;text-align:right;font-size:clamp(11px,1.4vw,25px);font-variant-numeric:tabular-nums}
+.monitor #queue{display:grid;grid-template-rows:repeat(7,minmax(0,1fr));gap:.65vmin;min-height:0;padding:1.5vmin 2.4vw}
+.monitor .cue{height:auto;min-height:0;padding:0 .6em;border:0;border-radius:.55vmin;text-align:center;overflow:hidden;overflow-wrap:anywhere;font-size:clamp(16px,min(3.2vw,6.2vh),70px);font-weight:750;letter-spacing:.04em}
 </style></head><body class="{{ 'webconfig' if admin else 'monitor' }}">
 {% if admin %}
 <div class="config-shell">
@@ -121,8 +134,14 @@ body.webconfig{--rail:#151b3b;--workspace:#0e1329;--panel:#171f3d;--line:#2c3659
   </div>
 </div>
 {% else %}
-<header><img id="logo" alt="Uploaded cue logo" hidden><span>EVS Cue</span><span id="status"></span><span id="count"></span></header>
-<main id="queue"></main>
+<header class="monitor-header">
+  <img id="logo" alt="NEP" src="{{ url_for('static', filename='nep-logo.svg') }}">
+  <span class="monitor-title">EVS Cue</span>
+  <span id="status" role="status"></span>
+  <span id="count">Queue <b id="monitor-count">—</b></span>
+  <time id="monitor-clock" aria-label="Local time"></time>
+</header>
+<main id="queue" aria-label="First seven queued cues, oldest first"></main>
 {% endif %}
 <script>
 const admin={{ admin|tojson }};let initialized=false;
@@ -278,13 +297,52 @@ if(admin){
 async function save(){try{await api('/api/config','POST',[...document.querySelector('#edit').children].map(r=>({name:r.children[0].value,color:r.children[1].value})));initialized=false;await refresh();document.querySelector('#editor-status').textContent='Configuration saved.'}catch(e){alert(e.message)}}
 async function upload(){try{let f=new FormData();f.append('logo',document.querySelector('#png').files[0]);await api('/api/logo','POST',f);await refresh()}catch(e){alert(e.message)}}
 async function removeLogo(){try{await api('/api/logo','DELETE');await refresh()}catch(e){alert(e.message)}}
-async function refresh(){try{let s=await api('/api/state');document.querySelector('#status').textContent='';document.querySelector('#count').textContent='QUEUE: '+s.queue.length;let logo=document.querySelector('#logo');logo.hidden=!s.logo;if(s.logo){
-    const src='/logo.png?v='+encodeURIComponent(s.logo_version);
-    if(logo.getAttribute('src')!==src)logo.src=src;
-}else if(logo.hasAttribute('src')){
+let displayedCues;
+const defaultMonitorLogo=admin?null:document.querySelector('#logo').getAttribute('src');
+if(!admin){
+    const clock=document.querySelector('#monitor-clock');
+    const formatClock=new Intl.DateTimeFormat('en-GB',{
+        hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'
+    });
+    function updateClock(){
+        const now=new Date();
+        clock.textContent=formatClock.format(now);
+        clock.dateTime=now.toISOString();
+    }
+    updateClock();
+    setInterval(updateClock,1000);
+}
+async function refresh(){try{let s=await api('/api/state');document.querySelector('#status').textContent='';
+if(admin){
+    document.querySelector('#count').textContent='QUEUE: '+s.queue.length;
+}else{
+    document.querySelector('#monitor-count').textContent=s.queue.length;
+}
+const logo=document.querySelector('#logo');
+const logoSource=s.logo?'/logo.png?v='+encodeURIComponent(s.logo_version):defaultMonitorLogo;
+logo.hidden=!logoSource;
+logo.alt=s.logo?'Uploaded cue logo':'NEP';
+if(logoSource){
+    if(logo.getAttribute('src')!==logoSource)logo.src=logoSource;
+}else{
     logo.removeAttribute('src');
 }
 if(admin){const countChanged=deckCount!==s.queue.length;deckCount=s.queue.length;let controls=document.querySelector('#controls');controls.replaceChildren();s.buttons.forEach((b,i)=>{let el=document.createElement('button');el.textContent=b.name;el.style.background=b.color;el.style.color=contrast(b.color);el.onclick=()=>act('add',i);controls.append(el)});if(!initialized){document.querySelector('#edit').replaceChildren();selectedRow=null;s.buttons.forEach(button=>addRow(button));initialized=true}else if(countChanged){document.querySelector('#deck-preview').children[document.querySelector('#deck-preview').children.length-2].textContent='NEXT '+deckCount}}
-else{let q=document.querySelector('#queue');q.replaceChildren();s.queue.slice(0,7).forEach(b=>{let el=document.createElement('div');el.className='cue';el.textContent=b.name;el.style.background=b.color;el.style.color=contrast(b.color);q.append(el)})}}catch(e){document.querySelector('#status').textContent='OFFLINE'}}
+else{
+    const visibleCues=s.queue.slice(0,7);
+    const snapshot=JSON.stringify(visibleCues);
+    if(snapshot!==displayedCues){
+        const q=document.querySelector('#queue');
+        q.replaceChildren(...visibleCues.map(cue=>{
+            const el=document.createElement('div');
+            el.className='cue';
+            el.textContent=cue.name;
+            el.style.background=cue.color;
+            el.style.color=contrast(cue.color);
+            return el;
+        }));
+        displayedCues=snapshot;
+    }
+}}catch(e){document.querySelector('#status').textContent='OFFLINE'}}
 async function poll(){await refresh();setTimeout(poll,250)}poll();
 </script></body></html>
