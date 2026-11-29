@@ -2,6 +2,9 @@
 FIFO colour cue display for broadcast operations on Raspberry Pi.
 
 ## Install
+
+[Installation guide in English](docs/INSTALLATION.en.md) · [Installationsguide på svenska](docs/INSTALLATION.md)
+
 Use Raspberry Pi OS Desktop (64-bit), with Chromium and curl installed. Clone this private repository using your GitHub credentials, then:
 ```sh
 cd evs-cue

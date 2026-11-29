@@ -1,5 +1,7 @@
 # EVS Cue – installationsguide
 
+[Svenska](INSTALLATION.md) · [English](INSTALLATION.en.md)
+
 Gäller utvecklingsversion v0.1. Guiden är avsedd för Raspberry Pi i broadcastmiljö. Hårdvaran och installationsscriptet är ännu inte verifierade i praktisk drift.
 
 ## 1. Rekommenderad utrustning
@@ -53,7 +55,7 @@ bash install.sh
 sudo reboot
 ```
 
-Scriptet skapar en Python-miljö, installerar beroenden, konfigurerar USB-behörigheter och aktiverar systemd-tjänsterna evs-cue och evs-streamdeck. Anslut Stream Deck och koppla vid behov ur och in USB-kabeln efter omstart.
+Scriptet skapar en Python-miljö, installerar beroenden, konfigurerar USB-behörigheter och aktiverar systemd-tjänsterna evs-cue och evs-streamdeck. Installationen lägger också till en sudoers-regel för de två strömkommandon som Stream Deck-tjänsten använder, `systemctl reboot` och `systemctl poweroff`. Anslut Stream Deck och koppla vid behov ur och in USB-kabeln efter omstart.
 
 Verifiera:
 
@@ -74,7 +76,20 @@ Ersätt PI-IP med Raspberry Pi-enhetens IP-adress.
 | http://PI-IP:8080/ | HDMI-display |
 | http://PI-IP:8080/api/state | JSON-status |
 
-I Webconfig: ange färgnamn och färger, spara, ladda upp PNG-logotyp och kontrollera knapparna. De sista två fysiska knapparna används för NEXT och CLEAR. Övriga knappar mappar till färger i konfigurationsordning. NEXT visar också köantalet. Displayen visar de första sju cues; räknaren inkluderar hela kön.
+Öppna **Webconfig** och logga in som `admin` med det konfigurerade lösenordet. Bilderna visar exempeldata och gränssnittets engelska knappnamn.
+
+![Webconfig med köstyrning, färginställningar, Stream Deck och logotypuppladdning](screenshots/webconfig-overview.png)
+
+- **Queue controls** – en färgknapp lägger till en cue sist i kön. **NEXT** tar bort den äldsta och **CLEAR** tömmer kön. HDMI och fjärrmonitorn visar de första sju, medan räknaren visar hela kön.
+- **Stream Deck configuration** – välj modell i listan. Klicka på en färgförinställning för att lägga till den sist, eller dra en färg till en knapp i förhandsvisningen. Under **Colour order** kan du ändra ordning, välja färg eller skriva ett eget namn. Ett tomt namnfält använder färgens standardnamn. **Clear Names** återställer standardnamnen. Välj **Save configuration** för att spara ändringarna.
+- **Monitor logo** – välj en PNG och klicka på **Upload PNG** för att ersätta NEP-logotypen på HDMI och fjärrmonitorn. **Remove logo** återställer NEP-logotypen.
+- **Browser monitor** i vänstermenyn öppnar fjärrmonitorn. **About** visar version, releasedatum och utgivare.
+
+På den fysiska Stream Deck öppnas **Setup** först. Tryck på **Cue** för att visa köknapparna. I Webconfig väljer du modellen, klickar på **Assign Setup key**, väljer en knapp i förhandsvisningen och sparar. Knappen tar dig tillbaka till Setup. **NEXT** och **CLEAR** har fasta platser längst ned till höger.
+
+![Tilldelning av Setup-knappen på Cue-sidan i Webconfig](screenshots/webconfig-assign-setup.png)
+
+Setup visar NEP-logotypen och Pi-enhetens IPv4-adress. Håll **Restart** eller **Shutdown** i tre sekunder. Knappen ovanför räknar ned och ett tidigt släpp avbryter. Restart startar om Pi-enheten. Shutdown stänger av den.
 
 ## 6. HDMI i kiosk-läge
 
@@ -110,7 +125,9 @@ På labwc eller annan miljö som inte använder XDG-autostart, konfigurera motsv
 - [ ] Fjärrmonitor och HDMI visar samma kö.
 - [ ] Ändrade färger och PNG-logotyp överlever omstart.
 - [ ] Logotypbyte visas på alla redan öppna monitorer utan att sidan laddas om.
-- [ ] Stream Deck fungerar efter ur- och återinkoppling.
+- [ ] Stream Deck öppnar Setup efter kallstart och USB-återanslutning. IP-adressen visas och du kan växla mellan Setup och Cue.
+- [ ] Flytta Setup-knappen i Webconfig och spara. Kontrollera att den fysiska knappen får samma plats.
+- [ ] Testa strömknapparna på en Pi utanför produktion. Släpp tidigt för att avbryta och håll sedan i tre sekunder för att verifiera omstart och avstängning.
 - [ ] Kiosk startar automatiskt efter omstart.
 - [ ] Nätverksavbrott och återanslutning testas.
 - [ ] Fördröjning och stabilitet verifieras under realistisk belastning.
@@ -147,7 +164,7 @@ git pull --ff-only
 sudo systemctl restart evs-cue evs-streamdeck
 ```
 
-Uppdatera även kioskwebbläsaren genom att ladda om sidan. Vid ändringar i systemtjänster eller USB-regler kan installationsscriptet behöva köras igen. Vid fel, återgå till tidigare verifierad commit, återställ kompatibla beroenden och data vid behov, starta om tjänsterna och upprepa acceptanstestet.
+Uppdatera även kioskwebbläsaren genom att ladda om sidan. Kör `bash install.sh` på nytt när versionen ändrar systemtjänster, USB-regler eller strömbehörigheter. Kör det även första gången du uppgraderar till versionen med Setup-sidan. Vid fel, återgå till tidigare verifierad commit, återställ kompatibla beroenden och data vid behov, starta om tjänsterna och upprepa acceptanstestet.
 
 Se även [README](../README.md).
 
