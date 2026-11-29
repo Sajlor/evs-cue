@@ -4,6 +4,7 @@ from flask import Flask, abort, request, jsonify, send_file, render_template, Re
 from PIL import Image
 from deck_layout import valid_setup_keys
 app=Flask(__name__)
+release = json.loads(Path(__file__).with_name('version.json').read_text())
 app.config['MAX_CONTENT_LENGTH']=4*1024*1024
 data=Path(os.getenv('EVS_DATA','data')); data.mkdir(parents=True,exist_ok=True)
 logo_path = data.resolve() / 'logo.png'
@@ -20,7 +21,17 @@ def load_config(path):
 
 config, setup_keys = load_config(data / 'config.json')
 queue=[]
-PASSWORD=os.getenv('EVS_CONFIG_PASSWORD','sajlor')
+def load_password(data_path):
+    override = os.getenv('EVS_CONFIG_PASSWORD')
+    if override:
+        return override
+    try:
+        return (data_path / 'webconfig-password').read_text().rstrip('\n')
+    except FileNotFoundError:
+        return ''
+
+
+PASSWORD = load_password(data)
 @app.before_request
 def protect_config():
     protected = request.path.rstrip('/') == '/config' or (request.path.startswith('/api/') and request.method not in ('GET','HEAD','OPTIONS'))
@@ -32,6 +43,8 @@ def protect_config():
         and request.headers.get('X-EVS-Local') == 'streamdeck'
         and not request.headers.get('Origin')):
         return
+    if not PASSWORD:
+        return Response('Configure the Webconfig password with install.sh or EVS_CONFIG_PASSWORD.', 503)
     auth=request.authorization
     if auth and auth.type == 'basic' and auth.username == 'admin' and hmac.compare_digest((auth.password or '').encode(), PASSWORD.encode()):
         if request.method not in ('GET','HEAD','OPTIONS'):
@@ -45,7 +58,7 @@ def protect_config():
 @app.get('/monitor')
 def monitor(): return render_template('index.html', admin=False)
 @app.get('/config')
-def settings(): return render_template('index.html', admin=True)
+def settings(): return render_template('index.html', admin=True, release=release)
 @app.get('/api/state')
 def state():
     with lock:

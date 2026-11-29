@@ -2,7 +2,7 @@
 
 [Svenska](INSTALLATION.md) · [English](INSTALLATION.en.md)
 
-This guide covers development version v0.1 on Raspberry Pi in a broadcast environment. The hardware and installer still need on-device acceptance testing.
+This guide covers **v0.1-rc.1** on Raspberry Pi OS Desktop (64-bit). This release candidate is for hardware testing before the final v0.1 release.
 
 ## 1. Recommended equipment
 
@@ -13,56 +13,33 @@ This guide covers development version v0.1 on Raspberry Pi in a broadcast enviro
 - USB-connected Elgato Stream Deck with physical display keys. The standard 15-key model is recommended. Verify compatibility with your exact model.
 - Wired Ethernet with a DHCP reservation or static IP set according to the network plan.
 
-## 2. Prepare the operating system
+## 2. Prepare the Raspberry Pi
 
-Install Raspberry Pi OS Desktop with Raspberry Pi Imager. Create a regular desktop account, configure networking, and enable SSH if needed. Use the regular account for day-to-day operation.
+Install Raspberry Pi OS Desktop (64-bit) with Raspberry Pi Imager and create a regular desktop user. Connect Ethernet, HDMI, and the Stream Deck. The installer needs internet access to download dependencies. If the `unzip` command is missing, install it with `sudo apt update && sudo apt install unzip`.
 
-In Terminal, run:
+## 3. Copy the versioned ZIP
 
-```bash
-sudo apt update
-sudo apt upgrade -y
-sudo apt install -y git curl
-command -v chromium || command -v chromium-browser
-```
-
-If Chromium is missing, install the package for your OS version, typically `sudo apt install chromium`. Set the HDMI resolution and disable screen blanking in the desktop settings.
-
-## 3. Access the private GitHub repository
-
-Use an SSH key. A read-only deploy key scoped to EVS Cue is preferable on a production device.
-
-```bash
-ssh-keygen -t ed25519 -f ~/.ssh/evs-cue -C evs-cue-pi
-cat ~/.ssh/evs-cue.pub
-```
-
-In the repository, go to **Settings → Deploy keys → Add deploy key** and add the public key. Leave write access disabled and keep the private key on the Pi. On the first connection, verify GitHub’s SSH host key against GitHub’s official documentation.
-
-```bash
-GIT_SSH_COMMAND="ssh -i $HOME/.ssh/evs-cue -o IdentitiesOnly=yes" git clone git@github.com:Sajlor/evs-cue.git "$HOME/evs-cue"
-cd "$HOME/evs-cue"
-git config core.sshCommand "ssh -i $HOME/.ssh/evs-cue -o IdentitiesOnly=yes"
-```
+Copy `evs-cue-v0.1-rc.1.zip` to the Pi, for example to its **Downloads** folder with a USB drive. The Pi does not need Git or GitHub credentials.
 
 ## 4. Install EVS Cue
 
-Run as the regular desktop user:
+Open Terminal as the regular desktop user. If the ZIP is in Downloads, run:
 
 ```bash
+unzip -o "$HOME/Downloads/evs-cue-v0.1-rc.1.zip" -d "$HOME"
 cd "$HOME/evs-cue"
 bash install.sh
-sudo reboot
 ```
 
-The installer sets up a Python environment, dependencies, USB permissions, and the `evs-cue` and `evs-streamdeck` systemd services. It also installs the sudoers rule for the two Stream Deck power commands, `systemctl reboot` and `systemctl poweroff`. Connect the Stream Deck. If it is missing after reboot, unplug and reconnect its USB cable.
+On the first install, choose and confirm a Webconfig password for `admin`. The installer keeps the existing password on upgrades. It installs Chromium if needed, creates the Python environment, configures Stream Deck USB permissions, and starts both EVS Cue services. It also installs the sudoers rule for `systemctl reboot` and `systemctl poweroff`, which the physical Stream Deck uses.
+
+Choose whether to start the HDMI kiosk automatically when this user signs in. The installer prints the Webconfig addresses once the app responds. Reconnect the Stream Deck if it was already plugged in. Reboot if necessary for new USB group membership.
 
 To verify the installation, run:
 
 ```bash
 systemctl status evs-cue evs-streamdeck --no-pager
 curl -fsS http://127.0.0.1:8080/api/state
-hostname -I
 ```
 
 ## 5. Webconfig and monitor
@@ -113,7 +90,7 @@ Terminal=false
 EOF
 ```
 
-For labwc or another desktop that uses a different autostart mechanism, configure the compositor’s autostart for your OS version. Reboot and verify that Chromium opens the monitor full-screen. Kiosk autostart is configured separately from `install.sh`.
+For labwc or another desktop that uses a different autostart mechanism, configure the compositor’s autostart for your OS version. Reboot and verify that Chromium opens the monitor full-screen. The installer can create the XDG autostart entry when you answer yes. An existing entry is kept. For boot straight into the display, enable desktop auto-login where your local policy permits it.
 
 ## 7. Acceptance testing before production
 
@@ -136,7 +113,7 @@ The queue is stored in RAM and resets when the backend restarts. The monitor pol
 
 ## 8. Security and operations
 
-Webconfig and write APIs require HTTP Basic authentication. The username is `admin`, and the initial password is supplied separately. Monitor and read APIs are public. The local Stream Deck worker can submit queue actions without a password. HTTP traffic is unencrypted. Use an isolated production VLAN and restrict access to port 8080 with a firewall or ACL.
+Webconfig and write APIs require HTTP Basic authentication. Sign in as `admin` with the password chosen during installation. Monitor and read APIs are public. The local Stream Deck worker can submit queue actions without a password. HTTP traffic is unencrypted. Use an isolated production VLAN and restrict access to port 8080 with a firewall or ACL.
 
 To view the service logs, run:
 
@@ -149,28 +126,17 @@ If the Stream Deck is missing, check the USB cable, power, udev rules, and group
 
 ## 9. Backup and updates
 
-Back up `data/` separately. It contains the configuration and uploaded logo and is excluded from Git. Record the current commit:
+Back up `$HOME/evs-cue/data/` before each update. It contains the saved colours, Setup key positions, uploaded logo, and the installer-managed password file. Keep the backup private.
 
-```bash
-cd "$HOME/evs-cue"
-git rev-parse HEAD
-```
+Use a maintenance window with an empty queue. Copy the newer versioned ZIP to the Pi and run the same commands from section 4 with the new filename. Extract to the same directory and run `bash install.sh` again. Saved settings and the password stay in `data/`, and existing systemd password overrides stay in effect. Reload the kiosk once the installation finishes.
 
-Update during a maintenance window with an empty queue. Save the current commit and back up your data first.
-
-```bash
-git pull --ff-only
-.venv/bin/pip install -r requirements.txt
-sudo systemctl restart evs-cue evs-streamdeck
-```
-
-Reload the kiosk page after updating. Run `bash install.sh` again when a version changes systemd services, USB rules, or power permissions. Also rerun it when first upgrading to the version with the Setup page. If you need to roll back, restore a previously verified commit and compatible dependencies and data. Restart the services and repeat acceptance testing.
+If you need to roll back, use the previously verified ZIP and restore its matching data backup. Run the installer and repeat acceptance testing.
 
 See also the [README](../README.md).
 
 ## Webconfig password
 
-Set a new password with `sudo systemctl edit evs-cue` and add:
+To override the installer-managed password, run `sudo systemctl edit evs-cue` and add:
 
 ```ini
 [Service]

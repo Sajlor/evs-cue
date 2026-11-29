@@ -55,6 +55,21 @@ class CueWorkflowTest(unittest.TestCase):
         self.act('clear')
         self.assertEqual(self.state()['queue'], [])
 
+    def test_installer_password_and_release_metadata(self):
+        self.assertEqual(self.client.get('/config', headers=self.admin).status_code, 200)
+        with patch.object(self.server, 'PASSWORD', ''):
+            self.assertEqual(self.client.get('/config').status_code, 503)
+            self.assertEqual(self.client.get('/monitor').status_code, 200)
+        password_file = self.data / 'webconfig-password'
+        password_file.write_text('choice with spaces\n')
+        with patch.dict(os.environ, EVS_CONFIG_PASSWORD=''):
+            self.assertEqual(self.server.load_password(self.data), 'choice with spaces')
+        with patch.dict(os.environ, EVS_CONFIG_PASSWORD='systemd-override'):
+            self.assertEqual(self.server.load_password(self.data), 'systemd-override')
+        page = self.client.get('/config', headers=self.admin).get_data(as_text=True)
+        self.assertIn(self.server.release['version'], page)
+        self.assertIn(self.server.release['display_date'], page)
+
     def test_setup_key_positions_and_legacy_saves(self):
         buttons = [{'name': 'RED', 'color': '#ff0000'}]
         path = self.data / 'config.json'
