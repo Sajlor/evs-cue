@@ -1,0 +1,65 @@
+import os
+import unittest
+from unittest.mock import patch
+
+from deck_layout import cue_keys, setup_page
+from streamdeck_worker import DeckPage, queue_command, request_power
+
+
+class StreamDeckPageTest(unittest.TestCase):
+    def setUp(self):
+        self.controller = DeckPage()
+        self.controller.keys = setup_page(6, 3, 'IP\n192.168.\n0.42')
+
+    def test_startup_layout_and_navigation(self):
+        self.assertEqual(self.controller.page, 'setup')
+        self.assertEqual([key[0] for key in self.controller.keys],
+                         ['logo', 'ip', 'empty', 'cue', 'reboot', 'poweroff'])
+        self.assertIsNone(self.controller.key_change(3, True, 0))
+        self.assertEqual(self.controller.page, 'cue')
+        buttons = [{'name': 'RED', 'color': '#ff0000'}, {'name': 'BLUE', 'color': '#0000ff'}]
+        self.controller.keys = cue_keys(6, {'6': 1}, buttons, 12)
+        self.assertEqual([key[0] for key in self.controller.keys],
+                         [0, 'setup', 1, 'empty', 'next', 'clear'])
+        self.assertEqual(self.controller.keys[-2][1], 'NEXT\n12')
+        self.assertEqual(queue_command(self.controller.key_change(2, True, 0)),
+                         {'action': 'add', 'index': 1})
+        self.assertIsNone(self.controller.key_change(1, True, 0))
+        self.assertEqual(self.controller.page, 'setup')
+
+    def test_short_press_cancels_and_hold_fires_once(self):
+        self.controller.key_change(4, True, 10)
+        self.assertEqual(self.controller.countdown(10), ('reboot', 3))
+        self.assertEqual(self.controller.countdown(11), ('reboot', 2))
+        self.assertEqual(self.controller.countdown(12), ('reboot', 1))
+        self.assertIsNone(self.controller.take_power_action(12.99))
+        self.controller.key_change(4, False, 12.99)
+        self.assertIsNone(self.controller.countdown(13))
+        self.assertIsNone(self.controller.take_power_action(13))
+        self.controller.key_change(5, True, 20)
+        self.assertEqual(self.controller.countdown(23), ('poweroff', 0))
+        self.assertEqual(self.controller.take_power_action(23), 'poweroff')
+        self.assertIsNone(self.controller.take_power_action(24))
+
+    def test_countdown_above_power_button_on_each_layout(self):
+        for count, columns in [(6, 3), (15, 5), (32, 8)]:
+            for offset, action in [(2, 'reboot'), (1, 'poweroff')]:
+                keys = setup_page(count, columns, 'IP', (action, 2))
+                self.assertEqual(keys[0][0], 'logo')
+                self.assertEqual(keys[-offset][0], action)
+                self.assertEqual(keys[count - offset - columns][:2], ('timer', '2'))
+
+    def test_only_installed_worker_can_request_power(self):
+        with patch('streamdeck_worker.subprocess.run') as command:
+            with patch.dict(os.environ, {'EVS_ENABLE_POWER': '0'}):
+                self.assertFalse(request_power('reboot'))
+                command.assert_not_called()
+            with patch.dict(os.environ, {'EVS_ENABLE_POWER': '1'}):
+                self.assertFalse(request_power('halt'))
+                command.assert_not_called()
+                for action in ('reboot', 'poweroff'):
+                    self.assertTrue(request_power(action))
+                    command.assert_called_with(
+                        ['/usr/bin/sudo', '-n', '/usr/bin/systemctl', action],
+                        check=True, timeout=5,
+                    )

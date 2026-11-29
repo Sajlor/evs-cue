@@ -22,7 +22,11 @@ Terminal=false
 On desktops that do not honor XDG autostart, use the compositor's autostart configuration instead. Disable screen blanking in Raspberry Pi settings.
 
 ## Stream Deck
-Physical keys map to configured colours in order. Last two keys are NEXT (with counter) and CLEAR. Remaining configured colours beyond physical capacity are available in webconfig. Replug after installation if necessary. USB device support depends on python-elgato-streamdeck.
+The deck opens on **Setup** when the worker starts or the deck connects. Setup shows the NEP logo and the Pi's IPv4 address. Hold **Restart** or **Shutdown** for three seconds. The key above the control counts down to zero. Release early to cancel. Restart reboots the Pi and Shutdown powers it off. On the Mini, the Restart countdown temporarily replaces the IP display.
+
+Press **Cue** to operate the queue. The last two keys are **NEXT** (with counter) and **CLEAR**. The **Setup** return key defaults to the third key from the end. In Webconfig, select your Stream Deck model, choose **Assign Setup key**, select its position, then save. Colours fill the other keys in order. Extra colours remain available in Webconfig.
+
+Run `bash install.sh` on an existing Pi installation to update the worker service and install the sudoers rule for its account. The rule permits only `systemctl reboot` and `systemctl poweroff` without a password. Test the power keys on a Pi outside production.
 
 ## Operations
 `sudo systemctl status evs-cue evs-streamdeck`

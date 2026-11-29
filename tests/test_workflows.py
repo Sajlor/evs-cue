@@ -20,8 +20,10 @@ class CueWorkflowTest(unittest.TestCase):
 
         fixtures.enter_context(patch.multiple(
             server, data=data, logo_path=data / 'logo.png',
-            config=server.defaults, queue=[], PASSWORD='test-password',
+            config=server.defaults, setup_keys={}, queue=[], PASSWORD='test-password',
         ))
+        self.server = server
+        self.data = data
         self.client = server.app.test_client()
         token = base64.b64encode(b'admin:test-password').decode()
         self.admin = {'Authorization': f'Basic {token}'}
@@ -52,6 +54,27 @@ class CueWorkflowTest(unittest.TestCase):
         self.assertEqual(self.state()['queue'], (buttons * 4)[1:])
         self.act('clear')
         self.assertEqual(self.state()['queue'], [])
+
+    def test_setup_key_positions_and_legacy_saves(self):
+        buttons = [{'name': 'RED', 'color': '#ff0000'}]
+        path = self.data / 'config.json'
+        path.write_text('[{"name":"RED","color":"#ff0000"}]')
+        self.assertEqual(self.server.load_config(path), (buttons, {}))
+        setup_keys = {'6': 1, '15': 5, '32': 20}
+        saved = self.client.post(
+            '/api/config', json={'buttons': buttons, 'setup_keys': setup_keys},
+            headers=self.admin,
+        )
+        self.assertEqual(saved.status_code, 200)
+        for invalid in ({'15': 13}, {'6': -1}, {'32': True}, {'8': 2}):
+            response = self.client.post(
+                '/api/config', json={'buttons': buttons, 'setup_keys': invalid}, headers=self.admin
+            )
+            self.assertEqual(response.status_code, 400)
+        legacy = self.client.post('/api/config', json=buttons, headers=self.admin)
+        self.assertEqual(legacy.status_code, 200)
+        self.assertEqual(self.state()['setup_keys'], setup_keys)
+        self.assertEqual(self.server.load_config(path), (buttons, setup_keys))
 
     def upload(self, color):
         image = io.BytesIO()
