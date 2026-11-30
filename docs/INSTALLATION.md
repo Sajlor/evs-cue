@@ -142,7 +142,7 @@ Vid återställning, använd den senast verifierade ZIP-filen och återställ de
 
 ### Hämta uppdateringar direkt från GitHub
 
-Skapa en [finkornig GitHub-token](https://github.com/settings/personal-access-tokens/new) med **Sajlor** som resursägare. Välj **evs-cue** under **Only select repositories** och ge **Contents: Read-only**. Spara token på Pi-enheten som samma användare som installerade EVS Cue:
+Publicerade versioner från ett publikt arkiv kan hämtas utan token. För ett privat arkiv, skapa en [finkornig GitHub-token](https://github.com/settings/personal-access-tokens/new) med **Sajlor** som resursägare. Välj **evs-cue** under **Only select repositories** och ge **Contents: Read-only**. Spara token på Pi-enheten som samma användare som installerade EVS Cue:
 
 ```bash
 cd "$HOME/evs-cue"

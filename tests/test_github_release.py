@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
-from github_release import RELEASES_API, TOKEN_NAME, download_release
+from github_release import RELEASES_API, RELEASE_DOWNLOAD, TOKEN_NAME, download_release
 
 
 class GitHubReleaseTest(unittest.TestCase):
@@ -28,9 +28,18 @@ class GitHubReleaseTest(unittest.TestCase):
         token.write_text('github_pat_test_fixture')
         token.chmod(mode)
 
-    def test_missing_or_public_token_is_rejected(self):
-        with self.assertRaisesRegex(ValueError, 'Set up'):
-            download_release(self.data)
+    def test_public_release_download_does_not_need_a_token(self):
+        opener = Mock()
+        opener.open.side_effect = [io.BytesIO(json.dumps(self.metadata).encode()), io.BytesIO(self.blob)]
+        with patch('github_release.build_opener', return_value=opener):
+            self.assertEqual(download_release(self.data), (self.tag, self.blob))
+        meta, asset = [call.args[0] for call in opener.open.call_args_list]
+        self.assertEqual(meta.full_url, f'{RELEASES_API}/latest')
+        self.assertEqual(asset.full_url, f'{RELEASE_DOWNLOAD}/{self.tag}/evs-cue-{self.tag}.zip')
+        self.assertIsNone(meta.get_header('Authorization'))
+        self.assertIsNone(asset.get_header('Authorization'))
+
+    def test_publicly_readable_token_is_rejected(self):
         self.write_token(0o644)
         with self.assertRaisesRegex(ValueError, 'chmod 600'):
             download_release(self.data)
