@@ -13,7 +13,7 @@ bash install.sh
 
 Choose a password for `admin` and whether the Pi should boot straight into the HDMI kiosk. The installer starts the services and prints the Webconfig URL. Connect HDMI and the Stream Deck. The monitor shows the first seven cues, and the queue counter includes all pending cues. Set its title and upload a replacement logo in Webconfig under **Monitor title and logo**.
 
-For upgrades, use **About → Version update** to stage a ZIP and follow the checksum verification steps in the installation guide. You can also extract the newer ZIP into the same location. The `data/` directory holds the configuration, uploaded logo, and installer-managed password. Back it up before updating. The queue resets on service restart.
+For upgrades, use **About → Version update** to download a published GitHub release or stage a ZIP. Direct downloads use a repository-scoped read-only token stored on the Pi. Follow the setup and checksum steps in the installation guide. You can also extract the newer ZIP into the same location. The `data/` directory holds the configuration, uploaded logo, and installer-managed password. Back it up before updating. The queue resets on service restart.
 
 [Installation guide in English](docs/INSTALLATION.en.md) · [Installationsguide på svenska](docs/INSTALLATION.md)
 

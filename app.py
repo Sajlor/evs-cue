@@ -3,6 +3,7 @@ from pathlib import Path
 from flask import Flask, abort, request, jsonify, send_file, render_template, Response
 from PIL import Image
 from deck_layout import legacy_clear_keys, valid_control_keys
+from github_release import download_release
 from update_package import MAX_ARCHIVE, STAGED_NAME, inspect_package, stage_package
 app=Flask(__name__)
 release = json.loads(Path(__file__).with_name('version.json').read_text())
@@ -156,6 +157,23 @@ def pending_update():
         with path.open('rb') as staged:
             metadata, _ = inspect_package(staged.read(MAX_ARCHIVE + 1))
         return jsonify(update=None if metadata['version'] == release['version'] else metadata)
+    except (ValueError, zipfile.BadZipFile, RuntimeError, NotImplementedError) as error:
+        return jsonify(error=str(error)), 400
+
+
+@app.post('/api/update/github')
+def stage_github_update():
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return jsonify(error='Invalid GitHub update request.'), 400
+    tag = body.get('tag', '')
+    if isinstance(tag, str):
+        tag = tag.strip()
+    try:
+        version, blob = download_release(data, tag)
+        if version == release['version']:
+            return jsonify(error='This version is already installed.'), 409
+        return jsonify(update=stage_package(blob, data / STAGED_NAME, version))
     except (ValueError, zipfile.BadZipFile, RuntimeError, NotImplementedError) as error:
         return jsonify(error=str(error)), 400
 

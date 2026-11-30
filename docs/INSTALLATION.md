@@ -130,6 +130,18 @@ Det lokala installationsscriptet verkställer uppdateringen och startar om båda
 
 Vid återställning, använd den senast verifierade ZIP-filen och återställ den matchande säkerhetskopian. Kör installationsscriptet och upprepa acceptanstestet.
 
+### Hämta uppdateringar direkt från GitHub
+
+Skapa en [finkornig GitHub-token](https://github.com/settings/personal-access-tokens/new) med **Sajlor** som resursägare. Välj **evs-cue** under **Only select repositories** och ge **Contents: Read-only**. Spara token på Pi-enheten som samma användare som installerade EVS Cue:
+
+```bash
+cd "$HOME/evs-cue"
+install -m 600 /dev/null data/github-release-token
+nano data/github-release-token
+```
+
+Välj **Download from GitHub** under **About → Version update**. Lämna taggfältet tomt för den senaste publicerade versionen eller ange den exakta taggen för en viss version eller förhandsversion. GitHub-versionen måste innehålla filen `evs-cue-<tag>.zip`. Webconfig verifierar kontrollsumman från GitHub innan ZIP-filen förbereds. Verkställ sedan uppdateringen i Pi-enhetens terminal med kommandot ovan. Skydda säkerhetskopior av `data/`, eftersom de kan innehålla token.
+
 Se även [README](../README.md).
 
 ## Lösenord för Webconfig

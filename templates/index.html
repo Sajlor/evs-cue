@@ -66,6 +66,7 @@ body.webconfig{--rail:#151b3b;--workspace:#0e1329;--panel:#171f3d;--line:#2c3659
 #monitor-title-form{margin-bottom:12px}
 #monitor-title-input{width:min(100%,320px)}
 #monitor-title-status,#update-status{color:var(--muted)}
+#github-update-form{margin-bottom:10px}
 #update-command{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
 .webconfig input[type=file]{max-width:100%;min-width:0}
 @media(max-width:1050px){.config-deck-editor{grid-template-columns:1fr}.config-editor{border-left:0;border-top:1px solid var(--line);padding:14px 0 0}}
@@ -181,7 +182,12 @@ body.monitor{--monitor-navy:#151b3b;--monitor-background:#0e1329;--monitor-borde
       </section>
       <section class="config-panel config-about" aria-labelledby="update-title">
         <h2 id="update-title">Version update</h2>
-        <p>Stage a versioned EVS Cue ZIP. Apply it from the Pi terminal with the checksum from the trusted download.</p>
+        <p>Stage a GitHub release or upload a versioned ZIP. Apply it from the Pi terminal with the trusted checksum.</p>
+        <form id="github-update-form" class="config-actions">
+          <label for="github-update-tag">GitHub tag</label>
+          <input type="text" id="github-update-tag" maxlength="40" placeholder="Latest release">
+          <button type="submit">Download from GitHub</button>
+        </form>
         <form id="update-form" class="config-upload">
           <input type="file" id="update-package" aria-label="EVS Cue update ZIP" accept=".zip,application/zip" required>
           <button type="submit">Stage update</button>
@@ -436,6 +442,7 @@ if(admin){
     }
     document.querySelector('#monitor-title-form').onsubmit=saveMonitorTitle;
     document.querySelector('#update-form').onsubmit=stageUpdate;
+    document.querySelector('#github-update-form').onsubmit=stageGitHubUpdate;
     window.addEventListener('hashchange',selectConfigPage);
     selectConfigPage();
     document.querySelector('#deck-size').onchange=()=>{
@@ -494,6 +501,22 @@ async function stageUpdate(event){
     try{
         showPendingUpdate((await api('/api/update','POST',body)).update);
         form.reset();
+    }catch(error){
+        document.querySelector('#update-status').textContent=error.message;
+    }finally{
+        submit.disabled=false;
+    }
+}
+
+async function stageGitHubUpdate(event){
+    event.preventDefault();
+    const submit=event.currentTarget.querySelector('button');
+    const tag=document.querySelector('#github-update-tag').value;
+    submit.disabled=true;
+    document.querySelector('#update-status').textContent='Downloading from GitHub…';
+    try{
+        const result=await api('/api/update/github','POST',{tag});
+        showPendingUpdate(result.update);
     }catch(error){
         document.querySelector('#update-status').textContent=error.message;
     }finally{

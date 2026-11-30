@@ -15,6 +15,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 STAGED_NAME = 'evs-cue-update.zip'
+VERSION_PATTERN = r'v\d+\.\d+(?:\.\d+)?(?:-rc\.\d+)?'
 MAX_ARCHIVE = 4 * 1024 * 1024
 MAX_UNPACKED = 16 * 1024 * 1024
 REQUIRED = {'app.py', 'install.sh', 'requirements.txt', 'streamdeck_worker.py',
@@ -53,13 +54,15 @@ def inspect_package(blob):
             raise ValueError('The ZIP failed its integrity check.')
         metadata = json.loads(archive.read(files[PurePosixPath('version.json')]))
         version = metadata.get('version') if isinstance(metadata, dict) else None
-        if not isinstance(version, str) or not re.fullmatch(r'v\d+\.\d+(?:\.\d+)?(?:-rc\.\d+)?', version):
+        if not isinstance(version, str) or not re.fullmatch(VERSION_PATTERN, version):
             raise ValueError('The ZIP has invalid version metadata.')
         return {'version': version, 'sha256': hashlib.sha256(blob).hexdigest()}, files
 
 
-def stage_package(blob, path):
+def stage_package(blob, path, expected_version=None):
     metadata, _ = inspect_package(blob)
+    if expected_version is not None and metadata['version'] != expected_version:
+        raise ValueError('The ZIP version does not match its GitHub release tag.')
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as target:
         pending = Path(target.name)
         try:

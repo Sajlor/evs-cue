@@ -130,6 +130,18 @@ The local installer applies the update and restarts both services. For a direct 
 
 If you need to roll back, use the previously verified ZIP and restore its matching data backup. Run the installer and repeat acceptance testing.
 
+### Download updates directly from GitHub
+
+Create a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) for resource owner **Sajlor**. Under **Only select repositories**, select **evs-cue** and grant **Contents: Read-only**. On the Pi, as the same user that installed EVS Cue, save the token in the default private token file:
+
+```bash
+cd "$HOME/evs-cue"
+install -m 600 /dev/null data/github-release-token
+nano data/github-release-token
+```
+
+In **About → Version update**, choose **Download from GitHub**. Leave the tag blank for the latest published release, or enter the exact tag for a specific release or prerelease. The release must contain an asset named `evs-cue-<tag>.zip`. Webconfig verifies GitHub’s checksum before staging the ZIP. Apply it from the Pi terminal using the command above. Keep backups of `data/` private because they may contain this token.
+
 See also the [README](../README.md).
 
 ## Webconfig password
