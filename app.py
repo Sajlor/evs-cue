@@ -1,7 +1,7 @@
 import os, json, re, threading, io, hmac, zipfile
 from pathlib import Path
 from flask import Flask, abort, request, jsonify, send_file, render_template, Response
-from PIL import Image
+from PIL import Image, ImageOps
 from deck_layout import legacy_clear_keys, valid_control_keys
 from github_release import download_release
 from update_package import MAX_ARCHIVE, STAGED_NAME, inspect_package, stage_package
@@ -182,11 +182,15 @@ def stage_github_update():
 def logo_upload():
     try:
         im=Image.open(request.files['logo'].stream)
-        if im.format!='PNG' or im.width*im.height>4000000: raise ValueError()
-        im.thumbnail((1200,300)); out=io.BytesIO(); im.convert('RGBA').save(out,format='PNG')
+        if im.format not in ('PNG', 'JPEG') or im.width * im.height > 4_000_000:
+            raise ValueError()
+        im = ImageOps.exif_transpose(im)
+        im.thumbnail((1200, 300))
+        out = io.BytesIO()
+        im.convert('RGBA').save(out, format='PNG')
         with lock:
             tmp=data/'logo.tmp'; tmp.write_bytes(out.getvalue()); tmp.replace(logo_path)
-    except Exception: return jsonify(error='Invalid PNG'),400
+    except Exception: return jsonify(error='Invalid PNG or JPEG'),400
     return jsonify(ok=True)
 @app.get('/logo.png')
 def logo():

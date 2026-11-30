@@ -114,6 +114,29 @@ def key_font(size):
     return ImageFont.truetype('DejaVuSans-Bold.ttf', size)
 
 
+def draw_control_icon(draw, action, center_x, top, size, color):
+    left = center_x - size / 2
+    right = left + size
+    bottom = top + size * .82
+    stroke = max(1, round(size * .10))
+    if action == 'next':
+        draw.polygon([(left, top), (left + size * .72, (top + bottom) / 2),
+                      (left, bottom)], fill=color)
+        draw.line([(right - stroke / 2, top), (right - stroke / 2, bottom)],
+                  fill=color, width=stroke)
+    else:
+        lid = top + size * .19
+        body_left = left + size * .16
+        body_right = right - size * .16
+        draw.line([(left + size * .05, lid), (right - size * .05, lid)],
+                  fill=color, width=stroke)
+        draw.line([(center_x - size * .14, top), (center_x + size * .14, top)],
+                  fill=color, width=stroke)
+        draw.line([(body_left, top + size * .32), (body_left, bottom),
+                   (body_right, bottom), (body_right, top + size * .32)],
+                  fill=color, width=stroke, joint='curve')
+
+
 def paint_key(deck, index, face, helpers, logo):
     from PIL import ImageDraw
 
@@ -128,16 +151,25 @@ def paint_key(deck, index, face, helpers, logo):
             foreground = 'black' if sum(rgb[:3]) / 3 > 150 else 'white'
             if binding not in ('ip', 'timer'):
                 label = label[:20]
+            is_control = binding in ('next', 'clear')
+            available_height = image.height - 6
+            center_y = image.height / 2
+            if is_control:
+                icon_size = min(image.width, image.height) * .27
+                draw_control_icon(draw, binding, image.width / 2, image.height * .10,
+                                  icon_size, foreground)
+                available_height = image.height * .52
+                center_y = image.height * .66
             starting_size = image.width // (2 if binding == 'timer' else 5)
             for size in range(max(8, starting_size), 6, -1):
                 font = key_font(size)
                 left, top, right, bottom = draw.multiline_textbbox(
                     (0, 0), label, font=font, spacing=2, align='center'
                 )
-                if right - left <= image.width - 6 and bottom - top <= image.height - 6:
+                if right - left <= image.width - 6 and bottom - top <= available_height:
                     break
             draw.multiline_text(
-                (image.width / 2, image.height / 2), label, font=font, fill=foreground,
+                (image.width / 2, center_y), label, font=font, fill=foreground,
                 spacing=2, anchor='mm', align='center',
             )
     deck.set_key_image(index, helpers.to_native_format(deck, image))

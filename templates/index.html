@@ -65,6 +65,14 @@ body.webconfig{--rail:#151b3b;--workspace:#0e1329;--panel:#171f3d;--line:#2c3659
 .webconfig .queue-panel-key:disabled{background:#131a30;border-color:#273256;cursor:default}
 .webconfig .queue-panel-key[data-action="setup"]{font-size:clamp(10px,2vw,26px)}
 .queue-panel-key .queue-swatch{width:62%;height:clamp(5px,1.18vh,13px);border-radius:5px;flex:none}
+.control-icon{display:inline-block;position:relative;width:1em;height:.82em;flex:none}
+.control-icon::before,.control-icon::after{content:"";position:absolute}
+.control-icon--next::before{inset:0 .27em 0 0;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+.control-icon--next::after{inset:0 0 0 auto;width:.14em;background:currentColor;border-radius:.04em}
+.control-icon--clear{background:linear-gradient(currentColor,currentColor) center top/.31em .12em no-repeat}
+.control-icon--clear::before{inset:.14em .05em auto;height:.1em;background:currentColor;border-radius:99px}
+.control-icon--clear::after{inset:.29em .16em 0;border:.085em solid currentColor;border-top:0;border-radius:0 0 .14em .14em}
+.webconfig .deck-key .control-icon{display:block;margin:0 auto .2em}
 .queue-panel-key .queue-panel-count{font-size:1.18em;font-variant-numeric:tabular-nums}
 @media(max-width:450px){.queue-panel-active .config-brand{padding-inline:5px}.queue-panel-active .config-nav a{padding-inline:5px}.queue-panel-active .config-nav{font-size:12px}}
 .webconfig #deck-picker{margin-top:14px;justify-content:space-between}
@@ -176,8 +184,8 @@ body.monitor{--monitor-navy:#151b3b;--monitor-background:#0e1329;--monitor-borde
           <span id="monitor-title-status" role="status"></span>
         </form>
         <div class="config-upload">
-          <input id="png" type="file" accept="image/png" aria-label="PNG logo">
-          <button onclick="upload()">Upload PNG</button>
+          <input id="logo-file" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" aria-label="PNG or JPEG logo">
+          <button onclick="upload()">Upload logo</button>
           <button onclick="removeLogo()">Remove logo</button>
         </div>
       </section>
@@ -359,6 +367,13 @@ function deckBindings(total,positions){
     return Array.from({length:total},(_,index)=>reserved[index] ?? colour++);
 }
 
+function controlIcon(action){
+    const icon=document.createElement('span');
+    icon.className='control-icon control-icon--'+action;
+    icon.setAttribute('aria-hidden','true');
+    return icon;
+}
+
 function renderQueuePanel(){
     if(!queuePanelState || document.querySelector('#queue-controls').hidden)return;
     const model=document.querySelector('#queue-deck-size').value;
@@ -390,6 +405,7 @@ function renderQueuePanel(){
                 swatch.setAttribute('aria-hidden','true');
                 key.append(swatch);
             }
+            if(binding==='next' || binding==='clear')key.append(controlIcon(binding));
             key.append(colour?.name ?? labels[binding]);
             if(binding==='next'){
                 const count=document.createElement('span');
@@ -463,11 +479,16 @@ function renderDeck(){
         const row=Number.isInteger(rowIndex)?rows[rowIndex]:null;
         const label=controls[index];
         if(label){
-            key.textContent=label;
+            const text=document.createElement('span');
+            text.textContent=label;
+            if(index===nextIndex || index===clearIndex){
+                key.append(controlIcon(index===nextIndex?'next':'clear'));
+            }
+            if(index===nextIndex)text.dataset.control='next';
+            key.append(text);
             key.style.background='#000';
             key.style.color='#fff';
             key.disabled=true;
-            if(index===nextIndex)key.dataset.control='next';
         }else{
             const name=row?rowName(row):'';
             const color=row?.children[1].value || '#17181c';
@@ -642,7 +663,7 @@ async function saveMonitorTitle(event){
         status.textContent=error.message;
     }
 }
-async function upload(){try{let f=new FormData();f.append('logo',document.querySelector('#png').files[0]);await api('/api/logo','POST',f);await refresh()}catch(e){alert(e.message)}}
+async function upload(){try{let f=new FormData();f.append('logo',document.querySelector('#logo-file').files[0]);await api('/api/logo','POST',f);await refresh()}catch(e){alert(e.message)}}
 async function removeLogo(){try{await api('/api/logo','DELETE');await refresh()}catch(e){alert(e.message)}}
 let displayedCues;
 const defaultMonitorLogo=admin?null:document.querySelector('#logo').getAttribute('src');

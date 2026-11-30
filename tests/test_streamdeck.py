@@ -1,9 +1,11 @@
 import os
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+
+from PIL import Image, ImageFont
 
 from deck_layout import cue_keys, setup_page
-from streamdeck_worker import DeckPage, queue_command, request_power
+from streamdeck_worker import DeckPage, paint_key, queue_command, request_power
 
 
 class StreamDeckPageTest(unittest.TestCase):
@@ -39,6 +41,21 @@ class StreamDeckPageTest(unittest.TestCase):
         keys = cue_keys(6, {'6': 4}, buttons, 7, {'6': 2}, {'6': 0})
         self.assertEqual([key[0] for key in keys], ['clear', 0, 'next', 1, 'setup', 'empty'])
         self.assertEqual(keys[2][1], 'NEXT\n7')
+
+    def test_control_key_images_include_distinct_icons_and_text(self):
+        deck = Mock()
+        helpers = Mock()
+        helpers.create_image.side_effect = lambda _, background: Image.new('RGB', (72, 72), background)
+        helpers.to_native_format.side_effect = lambda _, image: image
+        with patch('streamdeck_worker.key_font', return_value=ImageFont.load_default()):
+            paint_key(deck, 0, ('next', 'NEXT\n12', '#000000'), helpers, None)
+            paint_key(deck, 1, ('clear', 'CLEAR', '#000000'), helpers, None)
+        next_key, clear_key = [call.args[1] for call in deck.set_key_image.call_args_list]
+        for key in (next_key, clear_key):
+            self.assertIsNotNone(key.crop((0, 0, 72, 24)).getbbox())
+            self.assertIsNotNone(key.crop((0, 28, 72, 72)).getbbox())
+        self.assertNotEqual(next_key.crop((0, 0, 72, 24)).tobytes(),
+                            clear_key.crop((0, 0, 72, 24)).tobytes())
 
     def test_short_press_cancels_and_hold_fires_once(self):
         self.controller.key_change(4, True, 10)

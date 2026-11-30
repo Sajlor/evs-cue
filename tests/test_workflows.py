@@ -180,6 +180,30 @@ class CueWorkflowTest(unittest.TestCase):
                 self.assertEqual(uploaded.getpixel((0, 0)), color)
         return state['logo_version']
 
+    def test_jpg_upload_is_rotated_and_served_as_png(self):
+        image = io.BytesIO()
+        orientation = Image.Exif()
+        orientation[274] = 6
+        Image.new('RGB', (3, 2), '#ff0000').save(image, 'JPEG', exif=orientation)
+        image.seek(0)
+        response = self.client.post('/api/logo', data={'logo': (image, 'logo.jpg')},
+                                    headers=self.admin)
+        self.assertEqual(response.status_code, 200)
+        version = self.state()['logo_version']
+        with self.client.get('/logo.png') as response:
+            self.assertEqual(response.mimetype, 'image/png')
+            with Image.open(io.BytesIO(response.data)) as stored:
+                self.assertEqual(stored.size, (2, 3))
+                self.assertEqual(stored.format, 'PNG')
+
+        bmp = io.BytesIO()
+        Image.new('RGB', (2, 2)).save(bmp, 'BMP')
+        bmp.seek(0)
+        rejected = self.client.post('/api/logo', data={'logo': (bmp, 'fake.jpg')},
+                                    headers=self.admin)
+        self.assertEqual(rejected.status_code, 400)
+        self.assertEqual(self.state()['logo_version'], version)
+
     def test_logo_replacement_and_removal(self):
         self.assertIsNone(self.state()['logo_version'])
         self.assertEqual(self.client.get('/logo.png').status_code, 404)

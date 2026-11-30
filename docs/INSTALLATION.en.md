@@ -2,7 +2,7 @@
 
 [Svenska](INSTALLATION.md) · [English](INSTALLATION.en.md)
 
-This guide covers **v0.1-rc.6** on Raspberry Pi OS Desktop (64-bit). This release candidate is for hardware testing before the final v0.1 release.
+This guide covers **v0.1-rc.7** on Raspberry Pi OS Desktop (64-bit). This release candidate is for hardware testing before the final v0.1 release.
 
 ## 1. Recommended equipment
 
@@ -19,14 +19,14 @@ Install Raspberry Pi OS Desktop (64-bit) with Raspberry Pi Imager and create a r
 
 ## 3. Copy the versioned ZIP
 
-Copy `evs-cue-v0.1-rc.6.zip` to the Pi, for example to its **Downloads** folder with a USB drive. The Pi does not need Git or GitHub credentials.
+Copy `evs-cue-v0.1-rc.7.zip` to the Pi, for example to its **Downloads** folder with a USB drive. The Pi does not need Git or GitHub credentials.
 
 ## 4. Install EVS Cue
 
 Open Terminal as the regular desktop user. If the ZIP is in Downloads, run:
 
 ```bash
-unzip -o "$HOME/Downloads/evs-cue-v0.1-rc.6.zip" -d "$HOME"
+unzip -o "$HOME/Downloads/evs-cue-v0.1-rc.7.zip" -d "$HOME"
 cd "$HOME/evs-cue"
 bash install.sh
 ```
@@ -57,9 +57,9 @@ Open **Webconfig** and sign in as `admin` with the configured password. The scre
 
 ![Webconfig with colour settings, Stream Deck preview, and logo upload](screenshots/webconfig-overview.png)
 
-- **Queue controls** in the sidebar opens a full-width touch panel. Choose the deck model to mirror its key count and saved assignments. **Setup** returns to Webconfig. Select a colour to add a cue to the end of the queue. **NEXT** removes the oldest cue and **CLEAR** empties the queue. HDMI and the browser monitor show the first seven cues, and the counter includes the entire queue.
+- **Queue controls** in the sidebar opens a full-width touch panel. Choose the deck model to mirror its key count and saved assignments. **Setup** returns to Webconfig. Select a colour to add a cue to the end of the queue. **NEXT** (skip-forward icon) removes the oldest cue and **CLEAR** (trash icon) empties the queue. HDMI and the browser monitor show the first seven cues, and the counter includes the entire queue.
 - **Stream Deck configuration** – select your model. Click a colour preset to append it, or drag it onto a key in the preview. In **Colour order**, reorder the colours, pick a colour, or type a custom name. A blank field uses the default colour name. **Clear Names** restores the defaults. Select **Save configuration** to apply your changes.
-- **Monitor title and logo** – change the HDMI and browser monitor heading with **Save title**. Save an empty title to restore **EVS Cue**. Choose a PNG and select **Upload PNG** to replace the NEP logo on the HDMI and browser displays. **Remove logo** restores the default NEP logo.
+- **Monitor title and logo** – change the HDMI and browser monitor heading with **Save title**. Save an empty title to restore **EVS Cue**. Choose a PNG or JPG and select **Upload logo** to replace the NEP logo on the HDMI and browser displays. **Remove logo** restores the default NEP logo.
 - **Browser monitor** in the sidebar opens the remote display. **About** shows the version, release date, and publisher.
 
 ![Touch panel with the selected Stream Deck model’s key layout](screenshots/webconfig-queue-controls.png)
@@ -89,7 +89,7 @@ The script enables desktop auto-login, disables screen blanking, and configures 
 - [ ] NEXT removes the oldest cue and CLEAR empties the queue.
 - [ ] More than seven cues still produce the correct total count and queue order.
 - [ ] The remote browser monitor and HDMI show the same queue.
-- [ ] Saved colours and an uploaded PNG survive a restart.
+- [ ] Saved colours and an uploaded PNG or JPEG survive a restart.
 - [ ] Replacing the PNG updates displays that are already open.
 - [ ] The Stream Deck opens on Setup after a cold boot and USB reconnect. Check the IP address and navigation between Setup and Cue.
 - [ ] Move the Setup key in Webconfig and save. Verify that its position matches on the physical deck.
