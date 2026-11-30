@@ -44,6 +44,7 @@ def setup_page(key_count, columns, address, hold=None, error=None):
     keys = [('empty', '', '#10162c')] * key_count
     keys[0] = ('logo', 'NEP', '#151b3b')
     keys[1] = ('ip', address, '#000000')
+    keys[columns - 1] = ('quit', 'Quit\nChromium', '#000000')
     keys[key_count - columns] = ('cue', 'Cue', '#000000')
     keys[-2] = ('reboot', 'Restart', '#000000')
     keys[-1] = ('poweroff', 'Shutdown', '#000000')

@@ -2,7 +2,7 @@
 
 [Svenska](INSTALLATION.md) · [English](INSTALLATION.en.md)
 
-This guide covers **v0.1-rc.7** on Raspberry Pi OS Desktop (64-bit). This release candidate is for hardware testing before the final v0.1 release.
+This guide covers **v0.1-rc.8** on Raspberry Pi OS Desktop (64-bit). This release candidate is for hardware testing before the final v0.1 release.
 
 ## 1. Recommended equipment
 
@@ -19,14 +19,14 @@ Install Raspberry Pi OS Desktop (64-bit) with Raspberry Pi Imager and create a r
 
 ## 3. Copy the versioned ZIP
 
-Copy `evs-cue-v0.1-rc.7.zip` to the Pi, for example to its **Downloads** folder with a USB drive. The Pi does not need Git or GitHub credentials.
+Copy `evs-cue-v0.1-rc.8.zip` to the Pi, for example to its **Downloads** folder with a USB drive. The Pi does not need Git or GitHub credentials.
 
 ## 4. Install EVS Cue
 
 Open Terminal as the regular desktop user. If the ZIP is in Downloads, run:
 
 ```bash
-unzip -o "$HOME/Downloads/evs-cue-v0.1-rc.7.zip" -d "$HOME"
+unzip -o "$HOME/Downloads/evs-cue-v0.1-rc.8.zip" -d "$HOME"
 cd "$HOME/evs-cue"
 bash install.sh
 ```
@@ -68,7 +68,7 @@ The physical deck opens on **Setup**. Press **Cue** to open the queue controls. 
 
 ![Assigning Stream Deck controls on the Cue page](screenshots/webconfig-assign-controls.png)
 
-Setup shows the NEP logo and the Pi’s IPv4 address. Hold **Restart** or **Shutdown** for three seconds. The key above counts down, and releasing early cancels. Restart reboots the Pi. Shutdown powers it off.
+Setup shows the NEP logo and the Pi’s IPv4 address. Press **Quit Chromium** in the top-right to return to the Pi desktop. On two-row decks, the Shutdown countdown temporarily replaces that key. Hold **Restart** or **Shutdown** for three seconds. The key above counts down, and releasing early cancels. Restart reboots the Pi. Shutdown powers it off.
 
 ## 6. HDMI kiosk mode
 
@@ -79,7 +79,7 @@ cd "$HOME/evs-cue"
 bash setup-kiosk.sh
 ```
 
-The script enables desktop auto-login, disables screen blanking, and configures Chromium to open the HDMI monitor full-screen. Use a dedicated kiosk account where local policy calls for one. Reboot when ready and verify that the monitor opens without signing in. To preview the kiosk in your current desktop session, run `bash kiosk.sh`.
+The script enables desktop auto-login, disables screen blanking, and configures Chromium to open the HDMI monitor full-screen. Use a dedicated kiosk account where local policy calls for one. Reboot when ready and verify that the monitor opens without signing in. To open it again from the desktop, run `bash kiosk.sh`. After upgrading, relaunch or reboot the kiosk once to enable the new Stream Deck control.
 
 ## 7. Acceptance testing before production
 
@@ -94,7 +94,7 @@ The script enables desktop auto-login, disables screen blanking, and configures 
 - [ ] The Stream Deck opens on Setup after a cold boot and USB reconnect. Check the IP address and navigation between Setup and Cue.
 - [ ] Move the Setup key in Webconfig and save. Verify that its position matches on the physical deck.
 - [ ] On a non-production Pi, test the power keys. Release early to cancel, then hold for three seconds to verify restart and shutdown.
-- [ ] The kiosk starts automatically after reboot.
+- [ ] The kiosk starts automatically after reboot. Press **Quit Chromium** in Stream Deck Setup and verify that the Pi desktop appears.
 - [ ] Network interruption and reconnection work as expected.
 - [ ] Latency and stability meet your needs under realistic load.
 

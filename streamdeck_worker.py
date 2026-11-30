@@ -10,6 +10,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from deck_layout import cue_keys, setup_page
+from kiosk_session import quit_kiosk
 
 BASE = 'http://127.0.0.1:8080'
 POWER_SECONDS = 3
@@ -46,6 +47,8 @@ class DeckPage:
                 self.hold = (key, binding)
                 self.started = now
                 self.error = None
+        elif binding == 'quit' and self.hold is None:
+            return binding
         elif binding in ('next', 'clear') or type(binding) is int:
             return binding
         return None
@@ -182,6 +185,10 @@ def run():
     from StreamDeck.ImageHelpers import PILHelper
 
     def send_command(binding):
+        if binding == 'quit':
+            if not quit_kiosk():
+                print('No EVS Cue Chromium kiosk session to close.', flush=True)
+            return
         try:
             response = requests.post(
                 BASE + '/api/action', json=queue_command(binding),

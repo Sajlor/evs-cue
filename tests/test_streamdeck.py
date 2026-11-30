@@ -16,7 +16,7 @@ class StreamDeckPageTest(unittest.TestCase):
     def test_startup_layout_and_navigation(self):
         self.assertEqual(self.controller.page, 'setup')
         self.assertEqual([key[0] for key in self.controller.keys],
-                         ['logo', 'ip', 'empty', 'cue', 'reboot', 'poweroff'])
+                         ['logo', 'ip', 'quit', 'cue', 'reboot', 'poweroff'])
         self.assertIsNone(self.controller.key_change(3, True, 0))
         self.assertEqual(self.controller.page, 'cue')
         buttons = [{'name': 'RED', 'color': '#ff0000'}, {'name': 'BLUE', 'color': '#0000ff'}]
@@ -56,6 +56,18 @@ class StreamDeckPageTest(unittest.TestCase):
             self.assertIsNotNone(key.crop((0, 28, 72, 72)).getbbox())
         self.assertNotEqual(next_key.crop((0, 0, 72, 24)).tobytes(),
                             clear_key.crop((0, 0, 72, 24)).tobytes())
+
+    def test_quit_chromium_is_available_in_setup_and_cannot_interrupt_a_power_hold(self):
+        for total, columns in ((6, 3), (15, 5), (32, 8)):
+            self.assertEqual(setup_page(total, columns, 'IP')[columns - 1][0], 'quit')
+        self.assertEqual(self.controller.key_change(2, True, 0), 'quit')
+        self.controller.key_change(5, True, 1)
+        self.assertIsNone(self.controller.key_change(2, True, 2))
+        self.controller.key_change(5, False, 2)
+        self.assertEqual(self.controller.key_change(2, True, 3), 'quit')
+        self.controller.key_change(3, True, 4)
+        self.assertEqual(self.controller.page, 'cue')
+        self.assertIsNone(self.controller.key_change(2, True, 5))
 
     def test_short_press_cancels_and_hold_fires_once(self):
         self.controller.key_change(4, True, 10)

@@ -2,7 +2,7 @@
 
 [Svenska](INSTALLATION.md) · [English](INSTALLATION.en.md)
 
-Guiden gäller **v0.1-rc.7** på Raspberry Pi OS Desktop (64-bit). Den här versionskandidaten är avsedd för hårdvarutest före den slutliga v0.1-versionen.
+Guiden gäller **v0.1-rc.8** på Raspberry Pi OS Desktop (64-bit). Den här versionskandidaten är avsedd för hårdvarutest före den slutliga v0.1-versionen.
 
 ## 1. Rekommenderad utrustning
 
@@ -19,14 +19,14 @@ Installera Raspberry Pi OS Desktop (64-bit) med Raspberry Pi Imager och skapa en
 
 ## 3. Kopiera ZIP-filen
 
-Kopiera `evs-cue-v0.1-rc.7.zip` till Pi-enheten, exempelvis till katalogen **Downloads** med ett USB-minne. Pi-enheten behöver varken Git eller GitHub-inloggning.
+Kopiera `evs-cue-v0.1-rc.8.zip` till Pi-enheten, exempelvis till katalogen **Downloads** med ett USB-minne. Pi-enheten behöver varken Git eller GitHub-inloggning.
 
 ## 4. Installera EVS Cue
 
 Öppna Terminal som vanlig skrivbordsanvändare. Om ZIP-filen finns i Downloads, kör:
 
 ```bash
-unzip -o "$HOME/Downloads/evs-cue-v0.1-rc.7.zip" -d "$HOME"
+unzip -o "$HOME/Downloads/evs-cue-v0.1-rc.8.zip" -d "$HOME"
 cd "$HOME/evs-cue"
 bash install.sh
 ```
@@ -68,7 +68,7 @@ På den fysiska Stream Deck öppnas **Setup** först. Tryck på **Cue** för att
 
 ![Tilldelning av knappar på Cue-sidan](screenshots/webconfig-assign-controls.png)
 
-Setup visar NEP-logotypen och Pi-enhetens IPv4-adress. Håll **Restart** eller **Shutdown** i tre sekunder. Knappen ovanför räknar ned och ett tidigt släpp avbryter. Restart startar om Pi-enheten. Shutdown stänger av den.
+Setup visar NEP-logotypen och Pi-enhetens IPv4-adress. Tryck på **Quit Chromium** längst upp till höger för att återgå till skrivbordet. På modeller med två rader visas nedräkningen för Shutdown tillfälligt på den platsen. Håll **Restart** eller **Shutdown** i tre sekunder. Knappen ovanför räknar ned och ett tidigt släpp avbryter. Restart startar om Pi-enheten. Shutdown stänger av den.
 
 ## 6. HDMI i kioskläge
 
@@ -79,7 +79,7 @@ cd "$HOME/evs-cue"
 bash setup-kiosk.sh
 ```
 
-Scriptet aktiverar automatisk skrivbordsinloggning, stänger av skärmsläckning och ställer in Chromium så att HDMI-monitorn öppnas i helskärm. Använd ett separat kioskkonto om den lokala policyn kräver det. Starta om när du är redo och kontrollera att monitorn öppnas utan manuell inloggning. Kör `bash kiosk.sh` för att förhandsvisa kiosken i den aktuella skrivbordssessionen.
+Scriptet aktiverar automatisk skrivbordsinloggning, stänger av skärmsläckning och ställer in Chromium så att HDMI-monitorn öppnas i helskärm. Använd ett separat kioskkonto om den lokala policyn kräver det. Starta om när du är redo och kontrollera att monitorn öppnas utan manuell inloggning. Kör `bash kiosk.sh` för att öppna kiosken igen från skrivbordet. Efter uppdatering behöver kiosken öppnas på nytt för att Stream Deck-knappen ska fungera.
 
 ## 7. Acceptanstest före produktion
 
@@ -94,7 +94,7 @@ Scriptet aktiverar automatisk skrivbordsinloggning, stänger av skärmsläckning
 - [ ] Stream Deck öppnar Setup efter kallstart och USB-återanslutning. IP-adressen visas och du kan växla mellan Setup och Cue.
 - [ ] Flytta Setup-knappen i Webconfig och spara. Kontrollera att den fysiska knappen får samma plats.
 - [ ] Testa strömknapparna på en Pi utanför produktion. Släpp tidigt för att avbryta och håll sedan i tre sekunder för att verifiera omstart och avstängning.
-- [ ] Kiosk startar automatiskt efter omstart.
+- [ ] Kiosken startar automatiskt efter omstart. Tryck på **Quit Chromium** på Setup-sidan och kontrollera att skrivbordet visas.
 - [ ] Nätverksavbrott och återanslutning testas.
 - [ ] Fördröjning och stabilitet verifieras under realistisk belastning.
 
