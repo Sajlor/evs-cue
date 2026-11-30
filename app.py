@@ -9,17 +9,20 @@ app.config['MAX_CONTENT_LENGTH']=4*1024*1024
 data=Path(os.getenv('EVS_DATA','data')); data.mkdir(parents=True,exist_ok=True)
 logo_path = data.resolve() / 'logo.png'
 lock=threading.RLock()
+DEFAULT_MONITOR_TITLE = 'EVS Cue'
+MAX_MONITOR_TITLE_LENGTH = 50
 defaults=[{'name':n,'color':c} for n,c in [('RED','#e53935'),('GREEN','#43a047'),('BLUE','#1565c0'),('YELLOW','#ffeb3b'),('ORANGE','#fb8c00'),('PURPLE','#8e24aa'),('WHITE','#ffffff')]]
 def load_config(path):
     if not path.exists():
-        return defaults, {}, {}
+        return defaults, {}, {}, DEFAULT_MONITOR_TITLE
     saved = json.loads(path.read_text())
     if isinstance(saved, list):
-        return saved, {}, {}
-    return saved['buttons'], saved.get('setup_keys', {}), saved.get('next_keys', {})
+        return saved, {}, {}, DEFAULT_MONITOR_TITLE
+    return (saved['buttons'], saved.get('setup_keys', {}), saved.get('next_keys', {}),
+            saved.get('monitor_title', DEFAULT_MONITOR_TITLE))
 
 
-config, setup_keys, next_keys = load_config(data / 'config.json')
+config, setup_keys, next_keys, monitor_title = load_config(data / 'config.json')
 queue=[]
 def load_password(data_path):
     override = os.getenv('EVS_CONFIG_PASSWORD')
@@ -56,7 +59,7 @@ def protect_config():
 
 @app.get('/')
 @app.get('/monitor')
-def monitor(): return render_template('index.html', admin=False)
+def monitor(): return render_template('index.html', admin=False, monitor_title=monitor_title)
 @app.get('/config')
 def settings(): return render_template('index.html', admin=True, release=release)
 @app.get('/api/state')
@@ -69,7 +72,7 @@ def state():
         else:
             logo_version = f'{stat.st_ino}-{stat.st_mtime_ns}'
         return jsonify(queue=queue, buttons=config, logo=logo_version is not None,
-                       logo_version=logo_version, setup_keys=setup_keys, next_keys=next_keys)
+                       logo_version=logo_version, setup_keys=setup_keys, next_keys=next_keys, monitor_title=monitor_title)
 @app.post('/api/action')
 def action():
     body=request.get_json(silent=True) or {}
@@ -102,11 +105,32 @@ def save():
             pair_positions = next_keys
         if not valid_control_keys(positions, pair_positions):
             return jsonify(error='Invalid or overlapping Stream Deck control positions'),400
-        tmp = data / 'config.tmp'
-        tmp.write_text(json.dumps({'buttons': items, 'setup_keys': positions, 'next_keys': pair_positions}))
-        tmp.replace(data / 'config.json')
+        write_config(items, positions, pair_positions, monitor_title)
         config, setup_keys, next_keys = items, positions, pair_positions
     return jsonify(ok=True)
+def write_config(buttons, setup_positions, pair_positions, title):
+    tmp = data / 'config.tmp'
+    tmp.write_text(json.dumps({
+        'buttons': buttons, 'setup_keys': setup_positions, 'next_keys': pair_positions,
+        'monitor_title': title,
+    }))
+    tmp.replace(data / 'config.json')
+
+
+@app.post('/api/monitor-title')
+def save_monitor_title():
+    global monitor_title
+    body = request.get_json(silent=True)
+    title = body.get('title') if isinstance(body, dict) else None
+    if not isinstance(title, str) or len(title.strip()) > MAX_MONITOR_TITLE_LENGTH:
+        return jsonify(error='Monitor title must be at most 50 characters'), 400
+    title = title.strip() or DEFAULT_MONITOR_TITLE
+    with lock:
+        write_config(config, setup_keys, next_keys, title)
+        monitor_title = title
+    return jsonify(ok=True, monitor_title=title)
+
+
 @app.post('/api/logo')
 def logo_upload():
     try:

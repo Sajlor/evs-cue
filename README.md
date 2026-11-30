@@ -1,17 +1,17 @@
-# EVS Cue v0.1-rc.3
+# EVS Cue v0.1-rc.4
 FIFO colour cue display for broadcast operations on Raspberry Pi.
 
 ## Install on a Raspberry Pi
 
-**v0.1-rc.3** is the hardware-test package. On Raspberry Pi OS Desktop (64-bit), copy the versioned ZIP to the Pi and run the commands below. The installer needs internet access for dependencies.
+**v0.1-rc.4** is the hardware-test package. On Raspberry Pi OS Desktop (64-bit), copy the versioned ZIP to the Pi and run the commands below. The installer needs internet access for dependencies.
 
 ```bash
-unzip -o "$HOME/Downloads/evs-cue-v0.1-rc.3.zip" -d "$HOME"
+unzip -o "$HOME/Downloads/evs-cue-v0.1-rc.4.zip" -d "$HOME"
 cd "$HOME/evs-cue"
 bash install.sh
 ```
 
-Choose a password for `admin` and whether the Pi should boot straight into the HDMI kiosk. The installer starts the services and prints the Webconfig URL. Connect HDMI and the Stream Deck. The monitor shows the first seven cues, and the queue counter includes all pending cues.
+Choose a password for `admin` and whether the Pi should boot straight into the HDMI kiosk. The installer starts the services and prints the Webconfig URL. Connect HDMI and the Stream Deck. The monitor shows the first seven cues, and the queue counter includes all pending cues. Set its title and upload a replacement logo in Webconfig under **Monitor title and logo**.
 
 For upgrades, extract the newer ZIP into the same location. The `data/` directory holds the configuration, uploaded logo, and installer-managed password. Back it up before updating. The queue resets on service restart.
 
