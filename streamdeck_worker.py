@@ -243,7 +243,7 @@ def run():
                             else:
                                 keys = cue_keys(
                                     deck.key_count(), state.get('setup_keys', {}), state['buttons'],
-                                    len(state['queue']),
+                                    len(state['queue']), state.get('next_keys', {}),
                                 )
                             for index, face in enumerate(keys):
                                 if index >= len(previous) or face != previous[index]:

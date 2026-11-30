@@ -27,6 +27,13 @@ class StreamDeckPageTest(unittest.TestCase):
         self.assertIsNone(self.controller.key_change(1, True, 0))
         self.assertEqual(self.controller.page, 'setup')
 
+    def test_move_next_and_clear_as_an_adjacent_pair(self):
+        buttons = [{'name': 'RED', 'color': '#ff0000'}, {'name': 'BLUE', 'color': '#0000ff'}]
+        keys = cue_keys(6, {'6': 4}, buttons, 7, {'6': 0})
+        self.assertEqual([key[0] for key in keys], ['next', 'clear', 0, 1, 'setup', 'empty'])
+        self.assertEqual(keys[0][1], 'NEXT\n7')
+        self.assertTrue(all(keys[index][2] == '#000000' for index in (0, 1, 4)))
+
     def test_short_press_cancels_and_hold_fires_once(self):
         self.controller.key_change(4, True, 10)
         self.assertEqual(self.controller.countdown(10), ('reboot', 3))

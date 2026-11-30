@@ -20,7 +20,7 @@ class CueWorkflowTest(unittest.TestCase):
 
         fixtures.enter_context(patch.multiple(
             server, data=data, logo_path=data / 'logo.png',
-            config=server.defaults, setup_keys={}, queue=[], PASSWORD='test-password',
+            config=server.defaults, setup_keys={}, next_keys={}, queue=[], PASSWORD='test-password',
         ))
         self.server = server
         self.data = data
@@ -74,7 +74,7 @@ class CueWorkflowTest(unittest.TestCase):
         buttons = [{'name': 'RED', 'color': '#ff0000'}]
         path = self.data / 'config.json'
         path.write_text('[{"name":"RED","color":"#ff0000"}]')
-        self.assertEqual(self.server.load_config(path), (buttons, {}))
+        self.assertEqual(self.server.load_config(path), (buttons, {}, {}))
         setup_keys = {'6': 1, '15': 5, '32': 20}
         saved = self.client.post(
             '/api/config', json={'buttons': buttons, 'setup_keys': setup_keys},
@@ -89,7 +89,23 @@ class CueWorkflowTest(unittest.TestCase):
         legacy = self.client.post('/api/config', json=buttons, headers=self.admin)
         self.assertEqual(legacy.status_code, 200)
         self.assertEqual(self.state()['setup_keys'], setup_keys)
-        self.assertEqual(self.server.load_config(path), (buttons, setup_keys))
+        self.assertEqual(self.server.load_config(path), (buttons, setup_keys, {}))
+
+    def test_next_clear_pair_stays_adjacent_and_cannot_overlap_setup(self):
+        buttons = [{'name': 'RED', 'color': '#ff0000'}]
+        valid = {'buttons': buttons, 'setup_keys': {'15': 13}, 'next_keys': {'15': 0}}
+        response = self.client.post('/api/config', json=valid, headers=self.admin)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.state()['next_keys'], {'15': 0})
+        for invalid in (4, 12, 13, 14, -1):
+            response = self.client.post(
+                '/api/config', json={**valid, 'next_keys': {'15': invalid}}, headers=self.admin
+            )
+            self.assertEqual(response.status_code, 400)
+        legacy = self.client.post('/api/config', json=buttons, headers=self.admin)
+        self.assertEqual(legacy.status_code, 200)
+        self.assertEqual(self.server.load_config(self.data / 'config.json'),
+                         (buttons, {'15': 13}, {'15': 0}))
 
     def upload(self, color):
         image = io.BytesIO()

@@ -2,7 +2,7 @@ import os, json, re, threading, io, hmac
 from pathlib import Path
 from flask import Flask, abort, request, jsonify, send_file, render_template, Response
 from PIL import Image
-from deck_layout import valid_setup_keys
+from deck_layout import valid_control_keys
 app=Flask(__name__)
 release = json.loads(Path(__file__).with_name('version.json').read_text())
 app.config['MAX_CONTENT_LENGTH']=4*1024*1024
@@ -12,14 +12,14 @@ lock=threading.RLock()
 defaults=[{'name':n,'color':c} for n,c in [('RED','#e53935'),('GREEN','#43a047'),('BLUE','#1565c0'),('YELLOW','#ffeb3b'),('ORANGE','#fb8c00'),('PURPLE','#8e24aa'),('WHITE','#ffffff')]]
 def load_config(path):
     if not path.exists():
-        return defaults, {}
+        return defaults, {}, {}
     saved = json.loads(path.read_text())
     if isinstance(saved, list):
-        return saved, {}
-    return saved['buttons'], saved.get('setup_keys', {})
+        return saved, {}, {}
+    return saved['buttons'], saved.get('setup_keys', {}), saved.get('next_keys', {})
 
 
-config, setup_keys = load_config(data / 'config.json')
+config, setup_keys, next_keys = load_config(data / 'config.json')
 queue=[]
 def load_password(data_path):
     override = os.getenv('EVS_CONFIG_PASSWORD')
@@ -69,7 +69,7 @@ def state():
         else:
             logo_version = f'{stat.st_ino}-{stat.st_mtime_ns}'
         return jsonify(queue=queue, buttons=config, logo=logo_version is not None,
-                       logo_version=logo_version, setup_keys=setup_keys)
+                       logo_version=logo_version, setup_keys=setup_keys, next_keys=next_keys)
 @app.post('/api/action')
 def action():
     body=request.get_json(silent=True) or {}
@@ -87,22 +87,25 @@ def action():
     return jsonify(ok=True)
 @app.post('/api/config')
 def save():
-    global config, setup_keys
+    global config, setup_keys, next_keys
     body=request.get_json(silent=True)
     items=body.get('buttons') if isinstance(body, dict) else body
     positions=body.get('setup_keys') if isinstance(body, dict) else None
-    if isinstance(body, dict) and not valid_setup_keys(positions):
-        return jsonify(error='Invalid Setup key position'),400
+    pair_positions=body.get('next_keys') if isinstance(body, dict) else None
     if not isinstance(items,list) or not 1<=len(items)<=30: return jsonify(error='Invalid list'),400
     for item in items:
         if not isinstance(item,dict) or not isinstance(item.get('name'),str) or not 1<=len(item['name'])<=40 or not isinstance(item.get('color'),str) or not re.fullmatch(r'#[0-9a-fA-F]{6}',item['color']): return jsonify(error='Invalid button'),400
     with lock:
         if positions is None:
             positions = setup_keys
+        if pair_positions is None:
+            pair_positions = next_keys
+        if not valid_control_keys(positions, pair_positions):
+            return jsonify(error='Invalid or overlapping Stream Deck control positions'),400
         tmp = data / 'config.tmp'
-        tmp.write_text(json.dumps({'buttons': items, 'setup_keys': positions}))
+        tmp.write_text(json.dumps({'buttons': items, 'setup_keys': positions, 'next_keys': pair_positions}))
         tmp.replace(data / 'config.json')
-        config, setup_keys = items, positions
+        config, setup_keys, next_keys = items, positions, pair_positions
     return jsonify(ok=True)
 @app.post('/api/logo')
 def logo_upload():

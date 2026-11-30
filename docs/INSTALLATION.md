@@ -2,7 +2,7 @@
 
 [Svenska](INSTALLATION.md) · [English](INSTALLATION.en.md)
 
-Guiden gäller **v0.1-rc.2** på Raspberry Pi OS Desktop (64-bit). Den här versionskandidaten är avsedd för hårdvarutest före den slutliga v0.1-versionen.
+Guiden gäller **v0.1-rc.3** på Raspberry Pi OS Desktop (64-bit). Den här versionskandidaten är avsedd för hårdvarutest före den slutliga v0.1-versionen.
 
 ## 1. Rekommenderad utrustning
 
@@ -19,14 +19,14 @@ Installera Raspberry Pi OS Desktop (64-bit) med Raspberry Pi Imager och skapa en
 
 ## 3. Kopiera ZIP-filen
 
-Kopiera `evs-cue-v0.1-rc.2.zip` till Pi-enheten, exempelvis till katalogen **Downloads** med ett USB-minne. Pi-enheten behöver varken Git eller GitHub-inloggning.
+Kopiera `evs-cue-v0.1-rc.3.zip` till Pi-enheten, exempelvis till katalogen **Downloads** med ett USB-minne. Pi-enheten behöver varken Git eller GitHub-inloggning.
 
 ## 4. Installera EVS Cue
 
 Öppna Terminal som vanlig skrivbordsanvändare. Om ZIP-filen finns i Downloads, kör:
 
 ```bash
-unzip -o "$HOME/Downloads/evs-cue-v0.1-rc.2.zip" -d "$HOME"
+unzip -o "$HOME/Downloads/evs-cue-v0.1-rc.3.zip" -d "$HOME"
 cd "$HOME/evs-cue"
 bash install.sh
 ```
@@ -55,16 +55,18 @@ Ersätt PI-IP med Raspberry Pi-enhetens IP-adress.
 
 Öppna **Webconfig** och logga in som `admin` med det konfigurerade lösenordet. Bilderna visar exempeldata och gränssnittets engelska knappnamn.
 
-![Webconfig med köstyrning, färginställningar, Stream Deck och logotypuppladdning](screenshots/webconfig-overview.png)
+![Webconfig med färginställningar, Stream Deck och logotypuppladdning](screenshots/webconfig-overview.png)
 
-- **Queue controls** – en färgknapp lägger till en cue sist i kön. **NEXT** tar bort den äldsta och **CLEAR** tömmer kön. HDMI och fjärrmonitorn visar de första sju, medan räknaren visar hela kön.
+- **Queue controls** i vänstermenyn – en färgknapp lägger till en cue sist i kön. **NEXT** tar bort den äldsta och **CLEAR** tömmer kön. HDMI och fjärrmonitorn visar de första sju, medan räknaren visar hela kön.
 - **Stream Deck configuration** – välj modell i listan. Klicka på en färgförinställning för att lägga till den sist, eller dra en färg till en knapp i förhandsvisningen. Under **Colour order** kan du ändra ordning, välja färg eller skriva ett eget namn. Ett tomt namnfält använder färgens standardnamn. **Clear Names** återställer standardnamnen. Välj **Save configuration** för att spara ändringarna.
 - **Monitor logo** – välj en PNG och klicka på **Upload PNG** för att ersätta NEP-logotypen på HDMI och fjärrmonitorn. **Remove logo** återställer NEP-logotypen.
 - **Browser monitor** i vänstermenyn öppnar fjärrmonitorn. **About** visar version, releasedatum och utgivare.
 
-På den fysiska Stream Deck öppnas **Setup** först. Tryck på **Cue** för att visa köknapparna. I Webconfig väljer du modellen, klickar på **Assign Setup key**, väljer en knapp i förhandsvisningen och sparar. Knappen tar dig tillbaka till Setup. **NEXT** och **CLEAR** har fasta platser längst ned till höger.
+![Sidan Queue controls med färgknapparna ovanför NEXT och CLEAR](screenshots/webconfig-queue-controls.png)
 
-![Tilldelning av Setup-knappen på Cue-sidan i Webconfig](screenshots/webconfig-assign-setup.png)
+På den fysiska Stream Deck öppnas **Setup** först. Tryck på **Cue** för att visa köknapparna. I Webconfig väljer du modellen, klickar på **Assign Setup key**, väljer en knapp i förhandsvisningen och sparar. Knappen tar dig tillbaka till Setup. För att flytta **NEXT** och **CLEAR**, klicka på **Assign NEXT + CLEAR** och välj plats för NEXT. CLEAR hamnar direkt till höger. Spara för att använda de nya platserna.
+
+![Tilldelning av NEXT och CLEAR på Cue-sidan](screenshots/webconfig-assign-controls.png)
 
 Setup visar NEP-logotypen och Pi-enhetens IPv4-adress. Håll **Restart** eller **Shutdown** i tre sekunder. Knappen ovanför räknar ned och ett tidigt släpp avbryter. Restart startar om Pi-enheten. Shutdown stänger av den.
 
