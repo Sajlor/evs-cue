@@ -13,6 +13,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from update_package import MAX_ARCHIVE, VERSION_PATTERN
 
 RELEASES_API = 'https://api.github.com/repos/Sajlor/evs-cue/releases'
+RELEASE_DOWNLOAD = 'https://github.com/Sajlor/evs-cue/releases/download'
 TOKEN_NAME = 'github-release-token'
 ASSET_HOSTS = {'release-assets.githubusercontent.com', 'objects.githubusercontent.com',
                'github-releases.githubusercontent.com'}
@@ -31,7 +32,7 @@ def read_token(data):
                 raise ValueError('The GitHub token file must belong to the EVS Cue user and be private (chmod 600).')
             token = secret.read(1024).strip()
     except FileNotFoundError:
-        raise ValueError('Set up the read-only GitHub token on the Raspberry Pi first.') from None
+        return None
     if not re.fullmatch(r'github_pat_[A-Za-z0-9_]+', token):
         raise ValueError('Use a fine-grained GitHub token with Contents: Read-only.')
     return token
@@ -52,7 +53,7 @@ def download_response(opener, url, headers, limit, follow_asset_redirect=False):
             if error.code in (401, 403):
                 raise ValueError('GitHub denied access. Check the read-only token and its repository access.') from None
             if error.code == 404:
-                raise ValueError('The release or ZIP was not found. Check the published tag and token access.') from None
+                raise ValueError('The release or ZIP was not found. Check the published tag and configure a token if the repository is private.') from None
             raise ValueError('GitHub could not serve the release.') from None
     except (OSError, URLError):
         raise ValueError('Could not connect to GitHub from the Raspberry Pi.') from None
@@ -69,9 +70,11 @@ def download_response(opener, url, headers, limit, follow_asset_redirect=False):
 def download_release(data, tag=''):
     if not isinstance(tag, str) or (tag and not re.fullmatch(VERSION_PATTERN, tag)):
         raise ValueError('Enter a version tag such as v0.9 or v0.9-rc.5.')
-    headers = {'Authorization': 'Bearer ' + read_token(data),
-               'Accept': 'application/vnd.github+json', 'User-Agent': 'EVS-Cue',
+    token = read_token(data)
+    headers = {'Accept': 'application/vnd.github+json', 'User-Agent': 'EVS-Cue',
                'X-GitHub-Api-Version': '2026-03-10'}
+    if token:
+        headers['Authorization'] = 'Bearer ' + token
     opener = build_opener(NoRedirects())
     endpoint = 'tags/' + tag if tag else 'latest'
     try:
@@ -92,9 +95,13 @@ def download_release(data, tag=''):
     size = asset.get('size')
     if type(size) is not int or not 0 < size <= MAX_ARCHIVE:
         raise ValueError('The GitHub ZIP exceeds the update size limit.')
-    headers['Accept'] = 'application/octet-stream'
-    blob = download_response(opener, f'{RELEASES_API}/assets/{asset_id}', headers,
-                             MAX_ARCHIVE, follow_asset_redirect=True)
+    if token:
+        headers['Accept'] = 'application/octet-stream'
+        url = f'{RELEASES_API}/assets/{asset_id}'
+    else:
+        headers = {'User-Agent': 'EVS-Cue'}
+        url = f'{RELEASE_DOWNLOAD}/{version}/evs-cue-{version}.zip'
+    blob = download_response(opener, url, headers, MAX_ARCHIVE, follow_asset_redirect=True)
     if len(blob) != size or not hmac.compare_digest(hashlib.sha256(blob).hexdigest(), digest[7:]):
         raise ValueError('The GitHub ZIP failed its size or checksum check.')
     return version, blob

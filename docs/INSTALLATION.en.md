@@ -142,7 +142,7 @@ If you need to roll back, use the previously verified ZIP and restore its matchi
 
 ### Download updates directly from GitHub
 
-Create a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) for resource owner **Sajlor**. Under **Only select repositories**, select **evs-cue** and grant **Contents: Read-only**. On the Pi, as the same user that installed EVS Cue, save the token in the default private token file:
+Published releases from a public repository can be downloaded without a token. For a private repository, create a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) for resource owner **Sajlor**. Under **Only select repositories**, select **evs-cue** and grant **Contents: Read-only**. On the Pi, as the same user that installed EVS Cue, save the token in the default private token file:
 
 ```bash
 cd "$HOME/evs-cue"

@@ -10,7 +10,7 @@ FIFO colour cue display for broadcast operations on Raspberry Pi.
 3. Open **Home → evs-cue**, double-click `install.sh`, and choose **Execute in Terminal**. Answer the installer’s prompts to set the Webconfig password and optionally enable HDMI kiosk boot.
 4. Open `http://localhost:8080/config` in Chromium on the Pi and sign in as `admin`.
 
-For upgrades from the desktop, extract the new ZIP into the same **Home** folder and launch the installer again. Keep a backup of `data/` with your settings, uploaded logo, and password. The queue resets on service restart.
+For upgrades from the desktop, extract the new ZIP into the same **Home** folder and launch the installer again. Keep a backup of `data/` with your settings, uploaded logo, and password. The queue resets on service restart. To stage a published release from Webconfig, use **About → Version update**. A public release needs no GitHub token.
 
 [Installation guide in English](docs/INSTALLATION.en.md) · [Installationsguide på svenska](docs/INSTALLATION.md)
 
