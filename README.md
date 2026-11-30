@@ -1,32 +1,32 @@
-# EVS Cue v0.1-rc.1
+# EVS Cue v0.1-rc.2
 FIFO colour cue display for broadcast operations on Raspberry Pi.
 
 ## Install on a Raspberry Pi
 
-**v0.1-rc.1** is the hardware-test package. On Raspberry Pi OS Desktop (64-bit), copy the versioned ZIP to the Pi and run the commands below. The installer needs internet access for dependencies.
+**v0.1-rc.2** is the hardware-test package. On Raspberry Pi OS Desktop (64-bit), copy the versioned ZIP to the Pi and run the commands below. The installer needs internet access for dependencies.
 
 ```bash
-unzip -o "$HOME/Downloads/evs-cue-v0.1-rc.1.zip" -d "$HOME"
+unzip -o "$HOME/Downloads/evs-cue-v0.1-rc.2.zip" -d "$HOME"
 cd "$HOME/evs-cue"
 bash install.sh
 ```
 
-Choose a password for `admin` and whether the HDMI kiosk should start at desktop sign-in. The installer starts the services and prints the Webconfig URL. Connect HDMI and the Stream Deck. The monitor shows the first seven cues, and the queue counter includes all pending cues.
+Choose a password for `admin` and whether the Pi should boot straight into the HDMI kiosk. The installer starts the services and prints the Webconfig URL. Connect HDMI and the Stream Deck. The monitor shows the first seven cues, and the queue counter includes all pending cues.
 
 For upgrades, extract the newer ZIP into the same location. The `data/` directory holds the configuration, uploaded logo, and installer-managed password. Back it up before updating. The queue resets on service restart.
 
 [Installation guide in English](docs/INSTALLATION.en.md) · [Installationsguide på svenska](docs/INSTALLATION.md)
 
 ## HDMI kiosk
-Run `bash kiosk.sh` from the desktop session. The installer can create the autostart entry. If you configure it manually, create `~/.config/autostart/evs-cue.desktop` with:
-```ini
-[Desktop Entry]
-Type=Application
-Name=EVS Cue
-Exec=/bin/bash /absolute/path/to/evs-cue/kiosk.sh
-Terminal=false
+
+If you skipped kiosk setup during installation, open Terminal in the Raspberry Pi desktop and run:
+
+```bash
+cd "$HOME/evs-cue"
+bash setup-kiosk.sh
 ```
-On desktops that do not honor XDG autostart, use the compositor's autostart configuration instead. Disable screen blanking in Raspberry Pi settings.
+
+This enables desktop auto-login, disables screen blanking, and configures Chromium to open the HDMI monitor full-screen. Reboot when ready. To preview the kiosk in your current desktop session, run `bash kiosk.sh`.
 
 ## Stream Deck
 The deck opens on **Setup** when the worker starts or the deck connects. Setup shows the NEP logo and the Pi's IPv4 address. Hold **Restart** or **Shutdown** for three seconds. The key above the control counts down to zero. Release early to cancel. Restart reboots the Pi and Shutdown powers it off. On the Mini, the Restart countdown temporarily replaces the IP display.

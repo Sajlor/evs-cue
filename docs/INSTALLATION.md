@@ -2,7 +2,7 @@
 
 [Svenska](INSTALLATION.md) · [English](INSTALLATION.en.md)
 
-Guiden gäller **v0.1-rc.1** på Raspberry Pi OS Desktop (64-bit). Den här versionskandidaten är avsedd för hårdvarutest före den slutliga v0.1-versionen.
+Guiden gäller **v0.1-rc.2** på Raspberry Pi OS Desktop (64-bit). Den här versionskandidaten är avsedd för hårdvarutest före den slutliga v0.1-versionen.
 
 ## 1. Rekommenderad utrustning
 
@@ -19,21 +19,21 @@ Installera Raspberry Pi OS Desktop (64-bit) med Raspberry Pi Imager och skapa en
 
 ## 3. Kopiera ZIP-filen
 
-Kopiera `evs-cue-v0.1-rc.1.zip` till Pi-enheten, exempelvis till katalogen **Downloads** med ett USB-minne. Pi-enheten behöver varken Git eller GitHub-inloggning.
+Kopiera `evs-cue-v0.1-rc.2.zip` till Pi-enheten, exempelvis till katalogen **Downloads** med ett USB-minne. Pi-enheten behöver varken Git eller GitHub-inloggning.
 
 ## 4. Installera EVS Cue
 
 Öppna Terminal som vanlig skrivbordsanvändare. Om ZIP-filen finns i Downloads, kör:
 
 ```bash
-unzip -o "$HOME/Downloads/evs-cue-v0.1-rc.1.zip" -d "$HOME"
+unzip -o "$HOME/Downloads/evs-cue-v0.1-rc.2.zip" -d "$HOME"
 cd "$HOME/evs-cue"
 bash install.sh
 ```
 
 Vid första installationen väljer och bekräftar du lösenordet för `admin` i Webconfig. Vid uppdatering behålls befintligt lösenord. Installationen lägger till Chromium vid behov, skapar Python-miljön, ställer in USB-behörigheter och startar båda EVS Cue-tjänsterna. Den lägger även till en sudoers-regel för `systemctl reboot` och `systemctl poweroff`, som den fysiska Stream Deck använder.
 
-Välj om HDMI-kiosken ska starta automatiskt när användaren loggar in. Installationen visar Webconfig-adresserna när programmet svarar. Koppla ur och in USB-kabeln om Stream Deck redan var ansluten. Starta om vid behov för att tillämpa nya USB-gruppbehörigheter.
+Välj om Pi-enheten ska starta direkt i HDMI-kiosken. Installationen visar Webconfig-adresserna när programmet svarar. Koppla ur och in USB-kabeln om Stream Deck redan var ansluten. Starta om vid behov för att tillämpa nya USB-gruppbehörigheter.
 
 Verifiera installationen:
 
@@ -68,29 +68,16 @@ På den fysiska Stream Deck öppnas **Setup** först. Tryck på **Cue** för att
 
 Setup visar NEP-logotypen och Pi-enhetens IPv4-adress. Håll **Restart** eller **Shutdown** i tre sekunder. Knappen ovanför räknar ned och ett tidigt släpp avbryter. Restart startar om Pi-enheten. Shutdown stänger av den.
 
-## 6. HDMI i kiosk-läge
+## 6. HDMI i kioskläge
 
-Testa från terminalen i den lokala grafiska sessionen:
+Om du hoppade över kioskinställningen vid installationen, öppna Terminal på Pi-enhetens skrivbord och kör:
 
 ```bash
 cd "$HOME/evs-cue"
-bash kiosk.sh
+bash setup-kiosk.sh
 ```
 
-För automatisk start, aktivera desktop auto-login om det är tillåtet enligt lokal säkerhetspolicy. På skrivbord som stöder XDG-autostart:
-
-```bash
-mkdir -p "$HOME/.config/autostart"
-cat > "$HOME/.config/autostart/evs-cue.desktop" <<EOF
-[Desktop Entry]
-Type=Application
-Name=EVS Cue
-Exec=/bin/bash $HOME/evs-cue/kiosk.sh
-Terminal=false
-EOF
-```
-
-På labwc eller annan miljö som inte använder XDG-autostart, konfigurera motsvarande compositor-autostart enligt OS-versionen. Kontrollera efter omstart att Chromium öppnar monitorvyn i helskärm. Installationen kan skapa XDG-autostartfilen om du svarar ja. En befintlig fil behålls. Aktivera automatisk skrivbordsinloggning om kiosken ska öppnas direkt efter omstart och den lokala policyn tillåter det.
+Scriptet aktiverar automatisk skrivbordsinloggning, stänger av skärmsläckning och ställer in Chromium så att HDMI-monitorn öppnas i helskärm. Använd ett separat kioskkonto om den lokala policyn kräver det. Starta om när du är redo och kontrollera att monitorn öppnas utan manuell inloggning. Kör `bash kiosk.sh` för att förhandsvisa kiosken i den aktuella skrivbordssessionen.
 
 ## 7. Acceptanstest före produktion
 

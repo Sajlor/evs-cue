@@ -86,18 +86,12 @@ sudo systemctl daemon-reload
 sudo systemctl enable evs-cue evs-streamdeck
 sudo systemctl restart evs-cue evs-streamdeck
 
-AUTOSTART="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/evs-cue.desktop"
-if [[ -t 0 && ! -e "$AUTOSTART" ]]; then
-    if IFS= read -rp 'Start the HDMI kiosk when this user signs in? [y/N] ' kiosk &&
+if [[ -t 0 ]]; then
+    if IFS= read -rp 'Boot straight into the HDMI kiosk? [y/N] ' kiosk &&
         [[ "$kiosk" == [yY] || "$kiosk" == [yY][eE][sS] ]]; then
-        mkdir -p "$(dirname "$AUTOSTART")"
-        cat > "$AUTOSTART" <<EOF
-[Desktop Entry]
-Type=Application
-Name=EVS Cue
-Exec=/bin/bash "$ROOT/kiosk.sh"
-Terminal=false
-EOF
+        if ! bash "$ROOT/setup-kiosk.sh"; then
+            echo "After signing in to the Pi desktop, run bash setup-kiosk.sh to finish kiosk setup." >&2
+        fi
     fi
 fi
 

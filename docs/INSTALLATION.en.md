@@ -2,7 +2,7 @@
 
 [Svenska](INSTALLATION.md) · [English](INSTALLATION.en.md)
 
-This guide covers **v0.1-rc.1** on Raspberry Pi OS Desktop (64-bit). This release candidate is for hardware testing before the final v0.1 release.
+This guide covers **v0.1-rc.2** on Raspberry Pi OS Desktop (64-bit). This release candidate is for hardware testing before the final v0.1 release.
 
 ## 1. Recommended equipment
 
@@ -19,21 +19,21 @@ Install Raspberry Pi OS Desktop (64-bit) with Raspberry Pi Imager and create a r
 
 ## 3. Copy the versioned ZIP
 
-Copy `evs-cue-v0.1-rc.1.zip` to the Pi, for example to its **Downloads** folder with a USB drive. The Pi does not need Git or GitHub credentials.
+Copy `evs-cue-v0.1-rc.2.zip` to the Pi, for example to its **Downloads** folder with a USB drive. The Pi does not need Git or GitHub credentials.
 
 ## 4. Install EVS Cue
 
 Open Terminal as the regular desktop user. If the ZIP is in Downloads, run:
 
 ```bash
-unzip -o "$HOME/Downloads/evs-cue-v0.1-rc.1.zip" -d "$HOME"
+unzip -o "$HOME/Downloads/evs-cue-v0.1-rc.2.zip" -d "$HOME"
 cd "$HOME/evs-cue"
 bash install.sh
 ```
 
 On the first install, choose and confirm a Webconfig password for `admin`. The installer keeps the existing password on upgrades. It installs Chromium if needed, creates the Python environment, configures Stream Deck USB permissions, and starts both EVS Cue services. It also installs the sudoers rule for `systemctl reboot` and `systemctl poweroff`, which the physical Stream Deck uses.
 
-Choose whether to start the HDMI kiosk automatically when this user signs in. The installer prints the Webconfig addresses once the app responds. Reconnect the Stream Deck if it was already plugged in. Reboot if necessary for new USB group membership.
+Choose whether to boot straight into the HDMI kiosk. The installer prints the Webconfig addresses once the app responds. Reconnect the Stream Deck if it was already plugged in. Reboot if necessary for new USB group membership.
 
 To verify the installation, run:
 
@@ -70,27 +70,14 @@ Setup shows the NEP logo and the Pi’s IPv4 address. Hold **Restart** or **Shut
 
 ## 6. HDMI kiosk mode
 
-Test in a Terminal window in the local graphical session:
+If you skipped kiosk setup during installation, open Terminal in the Raspberry Pi desktop and run:
 
 ```bash
 cd "$HOME/evs-cue"
-bash kiosk.sh
+bash setup-kiosk.sh
 ```
 
-For automatic kiosk startup, enable desktop auto-login if permitted by your local policy. On desktops with XDG autostart, run:
-
-```bash
-mkdir -p "$HOME/.config/autostart"
-cat > "$HOME/.config/autostart/evs-cue.desktop" <<EOF
-[Desktop Entry]
-Type=Application
-Name=EVS Cue
-Exec=/bin/bash $HOME/evs-cue/kiosk.sh
-Terminal=false
-EOF
-```
-
-For labwc or another desktop that uses a different autostart mechanism, configure the compositor’s autostart for your OS version. Reboot and verify that Chromium opens the monitor full-screen. The installer can create the XDG autostart entry when you answer yes. An existing entry is kept. For boot straight into the display, enable desktop auto-login where your local policy permits it.
+The script enables desktop auto-login, disables screen blanking, and configures Chromium to open the HDMI monitor full-screen. Use a dedicated kiosk account where local policy calls for one. Reboot when ready and verify that the monitor opens without signing in. To preview the kiosk in your current desktop session, run `bash kiosk.sh`.
 
 ## 7. Acceptance testing before production
 
