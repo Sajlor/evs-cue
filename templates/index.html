@@ -45,7 +45,28 @@ body.webconfig{--rail:#151b3b;--workspace:#0e1329;--panel:#171f3d;--line:#2c3659
 .webconfig :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .webconfig button{background:#000;color:#fff}
 .webconfig button.primary{border-color:#6babff}
-.webconfig .queue-swatch{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.45em;vertical-align:baseline;border:1px solid #ffffff55}
+.queue-panel-active{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);min-height:0;height:100vh;height:100dvh}
+.queue-panel-active .config-rail{display:flex;align-items:center;gap:8px;border-right:0;border-bottom:1px solid var(--line)}
+.queue-panel-active .config-brand{padding:6px 14px;border-bottom:0}
+.queue-panel-active .config-brand img{width:clamp(48px,7vw,82px)}
+.queue-panel-active .config-nav{display:flex;flex-wrap:wrap;gap:2px;padding:4px 0}
+.queue-panel-active .config-nav a{padding-block:6px;white-space:nowrap}
+.queue-panel-active .config-frame{display:flex;flex-direction:column;min-height:0}
+.queue-panel-active .config-header{min-height:45px;padding:5px clamp(8px,2vw,22px)}
+.queue-panel-active .config-header h1{display:none}
+.queue-panel-active .config-header p{margin:0;color:var(--text);font-weight:650}
+.queue-panel-active #queue-controls{max-width:none;width:100%;min-height:0;flex:1;overflow:auto;padding:clamp(4px,1.25vw,18px);display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(4px,1vw,14px)}
+.queue-panel-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.queue-panel-toolbar select{min-height:44px}
+#queue-action-status{color:#ffb6c3}
+#queue-panel-grid{min-height:0;display:grid;grid-template-columns:repeat(var(--panel-columns,5),minmax(0,1fr));grid-template-rows:repeat(var(--panel-rows,3),minmax(44px,1fr));gap:clamp(4px,1vw,14px)}
+.webconfig .queue-panel-key{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(4px,1vw,12px);padding:3px;min-width:0;min-height:44px;font-size:clamp(11px,min(2.65vw,5vh),36px);line-height:1.05;overflow-wrap:anywhere;text-align:center;touch-action:manipulation;background:#000;color:#fff;border-color:#475578}
+.webconfig .queue-panel-key:active:not(:disabled){background:#202c52}
+.webconfig .queue-panel-key:disabled{background:#131a30;border-color:#273256;cursor:default}
+.webconfig .queue-panel-key[data-action="setup"]{font-size:clamp(10px,2vw,26px)}
+.queue-panel-key .queue-swatch{width:62%;height:clamp(5px,1.18vh,13px);border-radius:5px;flex:none}
+.queue-panel-key .queue-panel-count{font-size:1.18em;font-variant-numeric:tabular-nums}
+@media(max-width:450px){.queue-panel-active .config-brand{padding-inline:5px}.queue-panel-active .config-nav a{padding-inline:5px}.queue-panel-active .config-nav{font-size:12px}}
 .webconfig #deck-picker{margin-top:14px;justify-content:space-between}
 .webconfig #deck-picker label{font-weight:620}
 .webconfig #deck-help,.webconfig #editor-status{font-size:13px;color:var(--muted);margin:9px 0}
@@ -162,14 +183,12 @@ body.monitor{--monitor-navy:#151b3b;--monitor-background:#0e1329;--monitor-borde
       </section>
     </main>
     <main id="queue-controls" class="config-content" hidden>
-      <section class="config-panel" aria-labelledby="queue-title">
-        <h2 id="queue-title">Queue controls</h2>
-        <div id="controls" class="config-actions"></div>
-        <div class="config-actions">
-          <button onclick="act('next')">NEXT</button>
-          <button onclick="act('clear')">CLEAR</button>
-        </div>
-      </section>
+      <div class="queue-panel-toolbar">
+        <label for="queue-deck-size">Stream Deck layout</label>
+        <select id="queue-deck-size"></select>
+        <span id="queue-action-status" role="status"></span>
+      </div>
+      <div id="queue-panel-grid" aria-label="Stream Deck queue controls"></div>
     </main>
     <main id="about" class="config-content" hidden>
       <section class="config-panel config-about" aria-labelledby="about-title">
@@ -218,7 +237,6 @@ body.monitor{--monitor-navy:#151b3b;--monitor-background:#0e1329;--monitor-borde
 <script>
 const admin={{ admin|tojson }};let initialized=false;
 async function api(path,method='GET',body){let r=await fetch(path,{method,cache:'no-store',headers:body instanceof FormData?{}:{'Content-Type':'application/json'},body:body instanceof FormData?body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw Error(await r.text());return r.json()}
-async function act(action,index){try{await api('/api/action','POST',{action,index});await refresh()}catch(e){alert(e.message)}}
 function contrast(c){let n=parseInt(c.slice(1),16);return ((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>150?'black':'white'}
 const presets = [
     ['RED','#e53935'], ['GREEN','#43a047'], ['BLUE','#1565c0'],
@@ -234,6 +252,9 @@ let setupKeys = {};
 let nextKeys = {};
 let clearKeys = {};
 let assigningControl = null;
+let queuePanelState;
+let panelLayout;
+let panelCommands = Promise.resolve();
 
 function editorRows(){return [...document.querySelector('#edit').children]}
 
@@ -328,6 +349,78 @@ function dropOnKey(event,index){
     }
 }
 
+function deckBindings(total,positions){
+    const reserved={
+        [positions.setup_keys?.[total] ?? total-3]:'setup',
+        [positions.next_keys?.[total] ?? total-2]:'next',
+        [positions.clear_keys?.[total] ?? total-1]:'clear'
+    };
+    let colour=0;
+    return Array.from({length:total},(_,index)=>reserved[index] ?? colour++);
+}
+
+function renderQueuePanel(){
+    if(!queuePanelState || document.querySelector('#queue-controls').hidden)return;
+    const model=document.querySelector('#queue-deck-size').value;
+    const [columns,total]=deckSizes[model];
+    const panel=document.querySelector('#queue-panel-grid');
+    const state=queuePanelState;
+    const bindings=deckBindings(total,state);
+    const layout=JSON.stringify([model,bindings,state.buttons]);
+    if(layout!==panelLayout){
+        const labels={setup:'Setup',next:'NEXT',clear:'CLEAR'};
+        panel.style.setProperty('--panel-columns',columns);
+        panel.style.setProperty('--panel-rows',total/columns);
+        panel.replaceChildren(...bindings.map(binding=>{
+            const key=document.createElement('button');
+            key.type='button';
+            key.className='queue-panel-key';
+            const isColour=Number.isInteger(binding);
+            const colour=isColour?state.buttons[binding]:null;
+            if(isColour && !colour){
+                key.disabled=true;
+                key.setAttribute('aria-label','Empty key');
+                return key;
+            }
+            key.dataset.action=isColour?'add':binding;
+            if(colour){
+                const swatch=document.createElement('span');
+                swatch.className='queue-swatch';
+                swatch.style.background=colour.color;
+                swatch.setAttribute('aria-hidden','true');
+                key.append(swatch);
+            }
+            key.append(colour?.name ?? labels[binding]);
+            if(binding==='next'){
+                const count=document.createElement('span');
+                count.className='queue-panel-count';
+                count.setAttribute('aria-hidden','true');
+                key.append(count);
+            }
+            key.onclick=()=>{
+                if(binding==='setup'){
+                    window.location.hash='webconfig';
+                    return;
+                }
+                const status=document.querySelector('#queue-action-status');
+                const body=isColour?{action:'add',index:binding}:{action:binding};
+                panelCommands=panelCommands.then(async ()=>{
+                    try{
+                        await api('/api/action','POST',body);
+                        status.textContent='';
+                        await refresh();
+                    }catch(error){
+                        status.textContent=error.message;
+                    }
+                });
+            };
+            return key;
+        }));
+        panelLayout=layout;
+    }
+    panel.querySelector('.queue-panel-count').textContent=state.queue.length;
+}
+
 function renderDeck(){
     const preview=document.querySelector('#deck-preview');
     const [columns,total]=deckSizes[document.querySelector('#deck-size').value];
@@ -360,16 +453,14 @@ function renderDeck(){
         move.setAttribute('aria-pressed',String(row===selectedRow));
         move.setAttribute('aria-label','Move '+rowName(row));
     });
-    const colourIndices=[];
-    for(let index=0;index<total;index++){
-        if(!Object.hasOwn(controls,index))colourIndices.push(index);
-    }
+    const bindings=deckBindings(total,{setup_keys:setupKeys,next_keys:nextKeys,clear_keys:clearKeys});
+    const colourIndices=bindings.flatMap((binding,index)=>Number.isInteger(binding)?[index]:[]);
     for(let index=0;index<total;index++){
         const key=document.createElement('button');
         key.type='button';
         key.className='deck-key';
-        const rowIndex=colourIndices.indexOf(index);
-        const row=rows[rowIndex];
+        const rowIndex=bindings[index];
+        const row=Number.isInteger(rowIndex)?rows[rowIndex]:null;
         const label=controls[index];
         if(label){
             key.textContent=label;
@@ -437,7 +528,9 @@ if(admin){
             if(id===selected)link.setAttribute('aria-current','page');
             else link.removeAttribute('aria-current');
         }
+        document.querySelector('.config-shell').classList.toggle('queue-panel-active',selected==='queue-controls');
         document.querySelector('#config-subtitle').textContent=pages[selected];
+        if(selected==='queue-controls')renderQueuePanel();
         if(selected==='about')loadPendingUpdate();
     }
     document.querySelector('#monitor-title-form').onsubmit=saveMonitorTitle;
@@ -445,10 +538,22 @@ if(admin){
     document.querySelector('#github-update-form').onsubmit=stageGitHubUpdate;
     window.addEventListener('hashchange',selectConfigPage);
     selectConfigPage();
-    document.querySelector('#deck-size').onchange=()=>{
+    const deckSize=document.querySelector('#deck-size');
+    const queueSize=document.querySelector('#queue-deck-size');
+    queueSize.replaceChildren(...Array.from(deckSize.options,option=>option.cloneNode(true)));
+    let savedModel;
+    try{savedModel=localStorage.getItem('evs-deck-model')}catch{}
+    if(Object.hasOwn(deckSizes,savedModel))deckSize.value=savedModel;
+    queueSize.value=deckSize.value;
+    function selectDeck(model){
+        deckSize.value=queueSize.value=model;
+        try{localStorage.setItem('evs-deck-model',model)}catch{}
         assigningControl=null;
         renderDeck();
-    };
+        renderQueuePanel();
+    }
+    deckSize.onchange=()=>selectDeck(deckSize.value);
+    queueSize.onchange=()=>selectDeck(queueSize.value);
     for(const control of ['setup','next','clear']){
         document.querySelector('#assign-'+control).onclick=()=>{
             assigningControl=assigningControl===control?null:control;
@@ -576,7 +681,7 @@ if(logoSource){
 }else{
     logo.removeAttribute('src');
 }
-if(admin){const countChanged=deckCount!==s.queue.length;deckCount=s.queue.length;let controls=document.querySelector('#controls');controls.replaceChildren();s.buttons.forEach((b,i)=>{let el=document.createElement('button');const swatch=document.createElement('span');swatch.className='queue-swatch';swatch.style.background=b.color;swatch.setAttribute('aria-hidden','true');el.append(swatch,b.name);el.onclick=()=>act('add',i);controls.append(el)});if(!initialized){document.querySelector('#edit').replaceChildren();selectedRow=null;assigningControl=null;setupKeys={...s.setup_keys};nextKeys={...s.next_keys};clearKeys={...s.clear_keys};s.buttons.forEach(button=>addRow(button));renderDeck();initialized=true}else if(countChanged){document.querySelector('#deck-preview [data-control="next"]').textContent='NEXT '+deckCount}}
+if(admin){const countChanged=deckCount!==s.queue.length;deckCount=s.queue.length;queuePanelState=s;renderQueuePanel();if(!initialized){document.querySelector('#edit').replaceChildren();selectedRow=null;assigningControl=null;setupKeys={...s.setup_keys};nextKeys={...s.next_keys};clearKeys={...s.clear_keys};s.buttons.forEach(button=>addRow(button));renderDeck();initialized=true}else if(countChanged){document.querySelector('#deck-preview [data-control="next"]').textContent='NEXT '+deckCount}}
 else{
     const visibleCues=s.queue.slice(0,7);
     const snapshot=JSON.stringify(visibleCues);
