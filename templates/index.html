@@ -153,7 +153,7 @@ body.monitor{--monitor-navy:#151b3b;--monitor-background:#0e1329;--monitor-borde
                 <option value="xl">XL · 32 keys</option>
               </select>
             </div>
-            <p id="deck-help">Drag a preset or colour onto a Cue key, or use Move and select a key. The deck opens on Setup.</p>
+            <p id="deck-help">Drop a preset or colour onto the exact Cue key you want, or use Move and select a key. Empty keys stay empty.</p>
             <div class="config-actions">
               <button type="button" id="assign-setup" aria-pressed="false">Assign Setup key</button>
               <button type="button" id="assign-next" aria-pressed="false">Assign NEXT key</button>
@@ -259,6 +259,7 @@ let deckCount = 0;
 let setupKeys = {};
 let nextKeys = {};
 let clearKeys = {};
+let colourLayouts = {};
 let assigningControl = null;
 let queuePanelState;
 let panelLayout;
@@ -281,7 +282,7 @@ function clearNames(){
     document.querySelector('#editor-status').textContent='Default names restored. Save configuration to apply them.';
 }
 
-function addRow(button={color:'#888888'}, index=editorRows().length){
+function addRow(button={color:'#888888'}, refreshPreview=true){
     const editor = document.querySelector('#edit');
     if(editor.children.length>=maxButtons){
         document.querySelector('#editor-status').textContent='Up to 30 colour buttons can be saved.';
@@ -321,11 +322,23 @@ function addRow(button={color:'#888888'}, index=editorRows().length){
     remove.onclick=()=>{
         if(selectedRow===row)selectedRow=null;
         row.remove();
+        for(const slots of Object.values(colourLayouts)){
+            const position=slots.indexOf(row);
+            if(position!==-1)slots[position]=null;
+        }
         renderDeck();
     };
     row.append(name,color,move,remove);
-    editor.insertBefore(row,editor.children[index]??null);
-    renderDeck();
+    editor.append(row);
+    if(refreshPreview){
+        for(const [total,slots] of Object.entries(colourLayouts)){
+            const bindings=deckBindings(Number(total),draftControls());
+            const index=slots.findIndex((item,key)=>item===null && Number.isInteger(bindings[key]));
+            if(index!==-1)slots[index]=row;
+        }
+        renderDeck();
+    }
+    return row;
 }
 
 function startDrag(event, payload){
@@ -333,15 +346,35 @@ function startDrag(event, payload){
     event.dataTransfer.effectAllowed=Object.hasOwn(payload,'preset')?'copy':'move';
 }
 
-function moveRow(row,index){
-    const others=editorRows().filter(candidate=>candidate!==row);
-    row.parentElement.insertBefore(row,others[index]??null);
+function draftControls(){
+    return {setup_keys:setupKeys,next_keys:nextKeys,clear_keys:clearKeys};
+}
+
+function draftSlots(total){
+    const rows=editorRows();
+    return colourLayouts[total] ?? deckBindings(total,draftControls()).map(
+        binding=>Number.isInteger(binding)?(rows[binding] ?? null):null
+    );
+}
+
+function placeRow(row,index,total,slots){
+    const previous=slots.indexOf(row);
+    const displaced=slots[index];
+    slots[index]=row;
+    if(previous!==-1 && previous!==index){
+        slots[previous]=displaced;
+    }else if(previous===-1 && displaced){
+        const bindings=deckBindings(total,draftControls());
+        const free=slots.findIndex((item,key)=>item===null && Number.isInteger(bindings[key]));
+        if(free!==-1)slots[free]=displaced;
+    }
+    colourLayouts[total]=slots;
     selectedRow=null;
-    document.querySelector('#editor-status').textContent='Colour order updated. Save configuration to apply it.';
+    document.querySelector('#editor-status').textContent='Assigned to key '+(index+1)+'. Save configuration to apply.';
     renderDeck();
 }
 
-function dropOnKey(event,index){
+function dropOnKey(event,index,total){
     event.preventDefault();
     event.currentTarget.classList.remove('drop-target');
     const raw=event.dataTransfer.getData('application/x-evs-colour');
@@ -349,12 +382,14 @@ function dropOnKey(event,index){
     let payload;
     try{payload=JSON.parse(raw)}catch{return}
     if(!payload || typeof payload!=='object')return;
+    const slots=draftSlots(total);
+    let row;
     if(Number.isInteger(payload.preset) && presets[payload.preset]){
-        addRow(presets[payload.preset],index);
+        row=addRow(presets[payload.preset],false);
     }else if(Number.isInteger(payload.row)){
-        const row=editorRows()[payload.row];
-        if(row)moveRow(row,index);
+        row=editorRows()[payload.row];
     }
+    if(row)placeRow(row,index,total,slots);
 }
 
 function deckBindings(total,positions){
@@ -363,8 +398,9 @@ function deckBindings(total,positions){
         [positions.next_keys?.[total] ?? total-2]:'next',
         [positions.clear_keys?.[total] ?? total-1]:'clear'
     };
+    const slots=positions.colour_layouts?.[total];
     let colour=0;
-    return Array.from({length:total},(_,index)=>reserved[index] ?? colour++);
+    return Array.from({length:total},(_,index)=>reserved[index] ?? (slots?slots[index]:colour++));
 }
 
 function controlIcon(action){
@@ -392,7 +428,7 @@ function renderQueuePanel(){
             key.className='queue-panel-key';
             const isColour=Number.isInteger(binding);
             const colour=isColour?state.buttons[binding]:null;
-            if(isColour && !colour){
+            if(binding===null || (isColour && !colour)){
                 key.disabled=true;
                 key.setAttribute('aria-label','Empty key');
                 return key;
@@ -469,14 +505,12 @@ function renderDeck(){
         move.setAttribute('aria-pressed',String(row===selectedRow));
         move.setAttribute('aria-label','Move '+rowName(row));
     });
-    const bindings=deckBindings(total,{setup_keys:setupKeys,next_keys:nextKeys,clear_keys:clearKeys});
-    const colourIndices=bindings.flatMap((binding,index)=>Number.isInteger(binding)?[index]:[]);
+    const slots=draftSlots(total);
     for(let index=0;index<total;index++){
         const key=document.createElement('button');
         key.type='button';
         key.className='deck-key';
-        const rowIndex=bindings[index];
-        const row=Number.isInteger(rowIndex)?rows[rowIndex]:null;
+        const row=slots[index];
         const label=controls[index];
         if(label){
             const text=document.createElement('span');
@@ -499,14 +533,13 @@ function renderDeck(){
             key.setAttribute('aria-label','Key '+(index+1)+': '+(name||'Empty'));
             key.onclick=()=>{
                 if(selectedRow){
-                    moveRow(selectedRow,rowIndex);
-                    const destination=Math.min(rowIndex,editorRows().length-1);
-                    preview.children[colourIndices[destination]]?.focus();
+                    placeRow(selectedRow,index,total,slots);
+                    preview.children[index]?.focus();
                 }
             };
             if(row){
                 key.draggable=true;
-                key.ondragstart=event=>startDrag(event,{row:rowIndex});
+                key.ondragstart=event=>startDrag(event,{row:rows.indexOf(row)});
             }
             key.ondragover=event=>{
                 if(!event.dataTransfer.types.includes('application/x-evs-colour'))return;
@@ -514,7 +547,7 @@ function renderDeck(){
                 key.classList.add('drop-target');
             };
             key.ondragleave=()=>key.classList.remove('drop-target');
-            key.ondrop=event=>dropOnKey(event,rowIndex);
+            key.ondrop=event=>dropOnKey(event,index,total);
         }
         if(assignment){
             key.disabled=Object.hasOwn(controls,index) && index!==assignment.index;
@@ -523,6 +556,10 @@ function renderDeck(){
             key.ondrop=null;
             key.setAttribute('aria-label','Key '+(index+1)+(label?': '+label:''));
             key.onclick=()=>{
+                if(colourLayouts[total] && index!==assignment.index){
+                    slots[assignment.index]=slots[index];
+                    slots[index]=null;
+                }
                 assignment.positions[total]=index;
                 const control=assigningControl;
                 assigningControl=null;
@@ -595,11 +632,16 @@ if(admin){
         document.querySelector('#presets').append(button);
     });
 }
-async function save(){try{await api('/api/config','POST',{
-    buttons:editorRows().map(row=>({name:rowName(row),color:row.children[1].value})),
+async function save(){try{
+const rows=editorRows();
+await api('/api/config','POST',{
+    buttons:rows.map(row=>({name:rowName(row),color:row.children[1].value})),
     setup_keys:setupKeys,
     next_keys:nextKeys,
-    clear_keys:clearKeys
+    clear_keys:clearKeys,
+    colour_layouts:Object.fromEntries(Object.entries(colourLayouts).map(([model,slots])=>[
+        model,slots.map(row=>row?rows.indexOf(row):null)
+    ]))
 });initialized=false;await refresh();document.querySelector('#editor-status').textContent='Configuration saved.'}catch(e){alert(e.message)}}
 function showPendingUpdate(update){
     const status=document.querySelector('#update-status');
@@ -702,7 +744,7 @@ if(logoSource){
 }else{
     logo.removeAttribute('src');
 }
-if(admin){const countChanged=deckCount!==s.queue.length;deckCount=s.queue.length;queuePanelState=s;renderQueuePanel();if(!initialized){document.querySelector('#edit').replaceChildren();selectedRow=null;assigningControl=null;setupKeys={...s.setup_keys};nextKeys={...s.next_keys};clearKeys={...s.clear_keys};s.buttons.forEach(button=>addRow(button));renderDeck();initialized=true}else if(countChanged){document.querySelector('#deck-preview [data-control="next"]').textContent='NEXT '+deckCount}}
+if(admin){const countChanged=deckCount!==s.queue.length;deckCount=s.queue.length;queuePanelState=s;renderQueuePanel();if(!initialized){document.querySelector('#edit').replaceChildren();selectedRow=null;assigningControl=null;setupKeys={...s.setup_keys};nextKeys={...s.next_keys};clearKeys={...s.clear_keys};const rows=s.buttons.map(button=>addRow(button,false));colourLayouts=Object.fromEntries(Object.entries(s.colour_layouts ?? {}).map(([model,slots])=>[model,slots.map(index=>index===null?null:rows[index])]));renderDeck();initialized=true}else if(countChanged){document.querySelector('#deck-preview [data-control="next"]').textContent='NEXT '+deckCount}}
 else{
     const visibleCues=s.queue.slice(0,7);
     const snapshot=JSON.stringify(visibleCues);

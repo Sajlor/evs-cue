@@ -69,6 +69,17 @@ class StreamDeckPageTest(unittest.TestCase):
         self.assertEqual(self.controller.page, 'cue')
         self.assertIsNone(self.controller.key_change(2, True, 5))
 
+    def test_sparse_colour_layout_keeps_empty_keys_and_queue_indices(self):
+        buttons = [{'name': 'BLUE', 'color': '#1565c0'}, {'name': 'GOLD', 'color': '#ffd700'}]
+        slots = [None] * 15
+        slots[11], slots[4] = 0, 1
+        keys = cue_keys(15, {}, buttons, 0, colour_layouts={'15': slots})
+        self.assertEqual(keys[0][0], 'empty')
+        self.assertEqual(keys[4][:2], (1, 'GOLD'))
+        self.assertEqual(keys[11][:2], (0, 'BLUE'))
+        self.assertEqual(queue_command(keys[11][0]), {'action': 'add', 'index': 0})
+        self.assertEqual(keys[12][0], 'setup')
+
     def test_short_press_cancels_and_hold_fires_once(self):
         self.controller.key_change(4, True, 10)
         self.assertEqual(self.controller.countdown(10), ('reboot', 3))
