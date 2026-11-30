@@ -2,7 +2,7 @@
 
 [Svenska](INSTALLATION.md) · [English](INSTALLATION.en.md)
 
-Guiden gäller **v0.1-rc.4** på Raspberry Pi OS Desktop (64-bit). Den här versionskandidaten är avsedd för hårdvarutest före den slutliga v0.1-versionen.
+Guiden gäller **v0.1-rc.5** på Raspberry Pi OS Desktop (64-bit). Den här versionskandidaten är avsedd för hårdvarutest före den slutliga v0.1-versionen.
 
 ## 1. Rekommenderad utrustning
 
@@ -19,14 +19,14 @@ Installera Raspberry Pi OS Desktop (64-bit) med Raspberry Pi Imager och skapa en
 
 ## 3. Kopiera ZIP-filen
 
-Kopiera `evs-cue-v0.1-rc.4.zip` till Pi-enheten, exempelvis till katalogen **Downloads** med ett USB-minne. Pi-enheten behöver varken Git eller GitHub-inloggning.
+Kopiera `evs-cue-v0.1-rc.5.zip` till Pi-enheten, exempelvis till katalogen **Downloads** med ett USB-minne. Pi-enheten behöver varken Git eller GitHub-inloggning.
 
 ## 4. Installera EVS Cue
 
 Öppna Terminal som vanlig skrivbordsanvändare. Om ZIP-filen finns i Downloads, kör:
 
 ```bash
-unzip -o "$HOME/Downloads/evs-cue-v0.1-rc.4.zip" -d "$HOME"
+unzip -o "$HOME/Downloads/evs-cue-v0.1-rc.5.zip" -d "$HOME"
 cd "$HOME/evs-cue"
 bash install.sh
 ```
@@ -64,9 +64,9 @@ Ersätt PI-IP med Raspberry Pi-enhetens IP-adress.
 
 ![Sidan Queue controls med färgknapparna ovanför NEXT och CLEAR](screenshots/webconfig-queue-controls.png)
 
-På den fysiska Stream Deck öppnas **Setup** först. Tryck på **Cue** för att visa köknapparna. I Webconfig väljer du modellen, klickar på **Assign Setup key**, väljer en knapp i förhandsvisningen och sparar. Knappen tar dig tillbaka till Setup. För att flytta **NEXT** och **CLEAR**, klicka på **Assign NEXT + CLEAR** och välj plats för NEXT. CLEAR hamnar direkt till höger. Spara för att använda de nya platserna.
+På den fysiska Stream Deck öppnas **Setup** först. Tryck på **Cue** för att visa köknapparna. I Webconfig väljer du modellen, klickar på **Assign Setup key**, väljer en knapp i förhandsvisningen och sparar. Knappen tar dig tillbaka till Setup. Använd **Assign NEXT key** och **Assign CLEAR key** för att placera knapparna var för sig. Spara för att använda de nya platserna.
 
-![Tilldelning av NEXT och CLEAR på Cue-sidan](screenshots/webconfig-assign-controls.png)
+![Tilldelning av knappar på Cue-sidan](screenshots/webconfig-assign-controls.png)
 
 Setup visar NEP-logotypen och Pi-enhetens IPv4-adress. Håll **Restart** eller **Shutdown** i tre sekunder. Knappen ovanför räknar ned och ett tidigt släpp avbryter. Restart startar om Pi-enheten. Shutdown stänger av den.
 
@@ -117,7 +117,16 @@ Om Stream Deck inte hittas: kontrollera USB-kabel, ström, udev-regler och grupp
 
 Säkerhetskopiera `$HOME/evs-cue/data/` före varje uppdatering. Katalogen innehåller sparade färger, Setup-knappens placering, uppladdad logotyp och lösenordsfilen som installationen skapar. Förvara säkerhetskopian skyddat.
 
-Uppdatera under ett servicefönster med tom kö. Kopiera den nyare ZIP-filen till Pi-enheten och använd kommandona i avsnitt 4 med det nya filnamnet. Packa upp till samma katalog och kör `bash install.sh` igen. Sparade inställningar och lösenord finns kvar i `data/`. Eventuella lösenordsinställningar i systemd gäller fortfarande. Ladda om kiosksidan efter installationen.
+Uppdatera under ett servicefönster med tom kö. Öppna **About → Version update** i Webconfig och förbered den nyare ZIP-filen. Kör sedan följande kommando på Pi-enheten. Byt ut `TRUSTED_SHA256` mot kontrollsumman från din betrodda kopia av ZIP-filen. Webconfig visar den uppladdade versionen och kontrollsumman så att du kan jämföra dem.
+
+```bash
+cd "$HOME/evs-cue"
+python3 update_package.py TRUSTED_SHA256
+```
+
+Det lokala installationsscriptet verkställer uppdateringen och startar om båda tjänsterna. Du kan också använda ZIP-installationen direkt enligt nedan.
+
+ Kopiera den nyare ZIP-filen till Pi-enheten och använd kommandona i avsnitt 4 med det nya filnamnet. Packa upp till samma katalog och kör `bash install.sh` igen. Sparade inställningar och lösenord finns kvar i `data/`. Eventuella lösenordsinställningar i systemd gäller fortfarande. Ladda om kiosksidan efter installationen.
 
 Vid återställning, använd den senast verifierade ZIP-filen och återställ den matchande säkerhetskopian. Kör installationsscriptet och upprepa acceptanstestet.
 

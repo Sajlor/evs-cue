@@ -86,7 +86,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable evs-cue evs-streamdeck
 sudo systemctl restart evs-cue evs-streamdeck
 
-if [[ -t 0 ]]; then
+if [[ -t 0 && "${1:-}" != --upgrade ]]; then
     if IFS= read -rp 'Boot straight into the HDMI kiosk? [y/N] ' kiosk &&
         [[ "$kiosk" == [yY] || "$kiosk" == [yY][eE][sS] ]]; then
         if ! bash "$ROOT/setup-kiosk.sh"; then

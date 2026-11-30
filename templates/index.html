@@ -65,29 +65,31 @@ body.webconfig{--rail:#151b3b;--workspace:#0e1329;--panel:#171f3d;--line:#2c3659
 .webconfig #edit button{padding-inline:7px;font-size:12px}
 #monitor-title-form{margin-bottom:12px}
 #monitor-title-input{width:min(100%,320px)}
-#monitor-title-status{color:var(--muted)}
+#monitor-title-status,#update-status{color:var(--muted)}
+#update-command{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
 .webconfig input[type=file]{max-width:100%;min-width:0}
 @media(max-width:1050px){.config-deck-editor{grid-template-columns:1fr}.config-editor{border-left:0;border-top:1px solid var(--line);padding:14px 0 0}}
 @media(max-width:650px){.config-shell{grid-template-columns:1fr}.config-rail{display:flex;align-items:center;border-right:0;border-bottom:1px solid var(--line)}.config-brand{padding:8px 14px;border:0}.config-brand img{width:65px}.config-nav{display:flex;flex-wrap:wrap;padding:6px}.config-nav a{padding-block:5px}.config-content{padding:12px}.config-panel{padding:12px}.config-header #logo{max-width:70px}.config-header{gap:8px}.webconfig #deck-preview{gap:4px;padding:6px}.webconfig .deck-key{padding:1px}}
 
 /* Full-screen HDMI and browser monitor */
-body.monitor{--monitor-navy:#151b3b;--monitor-background:#0e1329;--monitor-border:#344067;margin:0;height:100vh;height:100dvh;display:grid;grid-template-rows:11% minmax(0,1fr);overflow:hidden;background:var(--monitor-background);color:#f4f6ff;font:400 16px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.monitor .monitor-header{--title-size:clamp(13px,2.25vw,44px);height:auto;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr) minmax(0,1fr);gap:clamp(4px,1.2vw,24px);padding:0 1.8vw;background:var(--monitor-navy);border-bottom:1px solid var(--monitor-border)}
+body.monitor{--monitor-navy:#151b3b;--monitor-background:#0e1329;--monitor-border:#344067;--cue-size:clamp(17px,min(3.6vw,6.8vh),80px);margin:0;height:100vh;height:100dvh;display:grid;grid-template-rows:11% minmax(0,1fr);overflow:hidden;background:var(--monitor-background);color:#f4f6ff;font:400 16px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.monitor .monitor-header{--clock-size:clamp(13px,2.25vw,44px);height:auto;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr) minmax(0,1fr);gap:clamp(4px,1.2vw,24px);padding:0 1.8vw;background:var(--monitor-navy);border-bottom:1px solid var(--monitor-border)}
 .monitor .monitor-brand,.monitor .monitor-readouts{min-width:0;display:flex;align-items:center;gap:clamp(4px,1vw,20px)}
 .monitor .monitor-brand{height:100%}
 .monitor .monitor-readouts{justify-content:flex-end}
+.monitor .monitor-clock-group{display:grid;justify-items:end;gap:2px}
 .monitor .monitor-config-link{color:#a5b1cf;font-size:clamp(9px,1vw,17px);white-space:nowrap}
 .monitor .monitor-config-link:hover,.monitor .monitor-config-link:focus-visible{color:white}
 @media(max-width:540px){.monitor .monitor-brand,.monitor .monitor-readouts{flex-direction:column;justify-content:center;gap:2px}.monitor .monitor-brand{align-items:flex-start}.monitor .monitor-readouts{align-items:flex-end}.monitor .monitor-header .monitor-brand img{height:45%}.monitor .monitor-header #count{order:1}}
 .monitor .monitor-header img{width:clamp(44px,8vw,150px);height:78%;max-width:none;max-height:none;object-fit:contain;object-position:left center}
-.monitor .monitor-title{min-width:0;text-align:center;font-size:var(--title-size);font-weight:720;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.monitor .monitor-title{min-width:0;text-align:center;font-size:var(--cue-size);font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .monitor #status:empty{display:none}
 .monitor #status{font-size:clamp(10px,1.4vw,24px)}
 .monitor #count{margin-left:auto;white-space:nowrap;padding:.25em .7em;border:1px solid #3a4c78;border-radius:2em;background:#202b52;font-size:clamp(11px,1.55vw,26px);font-variant-numeric:tabular-nums}
 .monitor #count b{margin-left:.3em}
-.monitor #monitor-clock{min-width:8ch;color:#f4f6ff;text-align:right;font-size:var(--title-size);font-weight:720;font-variant-numeric:tabular-nums}
+.monitor #monitor-clock{min-width:8ch;color:#f4f6ff;text-align:right;font-size:var(--clock-size);font-weight:720;font-variant-numeric:tabular-nums}
 .monitor #queue{display:grid;grid-template-rows:repeat(7,minmax(0,1fr));gap:.5vmin;min-height:0;padding:1vmin 1.8vw}
-.monitor .cue{height:auto;min-height:0;padding:0 .6em;border:0;border-radius:.55vmin;text-align:center;overflow:hidden;overflow-wrap:anywhere;font-size:clamp(17px,min(3.6vw,6.8vh),80px);font-weight:750;letter-spacing:.04em}
+.monitor .cue{height:auto;min-height:0;padding:0 .6em;border:0;border-radius:.55vmin;text-align:center;overflow:hidden;overflow-wrap:anywhere;font-size:var(--cue-size);font-weight:750;letter-spacing:.04em}
 </style></head><body class="{{ 'webconfig' if admin else 'monitor' }}">
 {% if admin %}
 <div class="config-shell">
@@ -124,7 +126,8 @@ body.monitor{--monitor-navy:#151b3b;--monitor-background:#0e1329;--monitor-borde
             <p id="deck-help">Drag a preset or colour onto a Cue key, or use Move and select a key. The deck opens on Setup.</p>
             <div class="config-actions">
               <button type="button" id="assign-setup" aria-pressed="false">Assign Setup key</button>
-              <button type="button" id="assign-next" aria-pressed="false">Assign NEXT + CLEAR</button>
+              <button type="button" id="assign-next" aria-pressed="false">Assign NEXT key</button>
+              <button type="button" id="assign-clear" aria-pressed="false">Assign CLEAR key</button>
             </div>
             <p id="setup-help" class="name-help" role="status"></p>
             <div id="deck-preview" aria-label="Stream Deck keys" aria-describedby="deck-help"></div>
@@ -176,6 +179,16 @@ body.monitor{--monitor-navy:#151b3b;--monitor-background:#0e1329;--monitor-borde
           <div><dt>Publisher</dt><dd>NEP Sweden AB</dd></div>
         </dl>
       </section>
+      <section class="config-panel config-about" aria-labelledby="update-title">
+        <h2 id="update-title">Version update</h2>
+        <p>Stage a versioned EVS Cue ZIP. Apply it from the Pi terminal with the checksum from the trusted download.</p>
+        <form id="update-form" class="config-upload">
+          <input type="file" id="update-package" aria-label="EVS Cue update ZIP" accept=".zip,application/zip" required>
+          <button type="submit">Stage update</button>
+        </form>
+        <p id="update-status" role="status"></p>
+        <pre id="update-command" hidden></pre>
+      </section>
     </main>
   </div>
 </div>
@@ -183,13 +196,15 @@ body.monitor{--monitor-navy:#151b3b;--monitor-background:#0e1329;--monitor-borde
 <header class="monitor-header">
   <div class="monitor-brand">
     <img id="logo" alt="NEP" src="{{ url_for('static', filename='nep-logo.svg') }}">
-    <a class="monitor-config-link" href="/config">Webconfig</a>
   </div>
   <span id="monitor-title" class="monitor-title" title="{{ monitor_title }}">{{ monitor_title }}</span>
   <div class="monitor-readouts">
     <span id="status" role="status"></span>
     <span id="count">Queue <b id="monitor-count">—</b></span>
-    <time id="monitor-clock" aria-label="Local time"></time>
+    <div class="monitor-clock-group">
+      <time id="monitor-clock" aria-label="Local time"></time>
+      <a class="monitor-config-link" href="/config">Webconfig</a>
+    </div>
   </div>
 </header>
 <main id="queue" aria-label="First seven queued cues, oldest first"></main>
@@ -211,6 +226,7 @@ let selectedRow = null;
 let deckCount = 0;
 let setupKeys = {};
 let nextKeys = {};
+let clearKeys = {};
 let assigningControl = null;
 
 function editorRows(){return [...document.querySelector('#edit').children]}
@@ -312,21 +328,24 @@ function renderDeck(){
     const rows=editorRows();
     const setupIndex=setupKeys[total] ?? total-3;
     const nextIndex=nextKeys[total] ?? total-2;
+    const clearIndex=clearKeys[total] ?? total-1;
     const controls={
         [setupIndex]:'Setup',
         [nextIndex]:'NEXT '+deckCount,
-        [nextIndex+1]:'CLEAR'
+        [clearIndex]:'CLEAR'
     };
-    const assignSetup=document.querySelector('#assign-setup');
-    const assignNext=document.querySelector('#assign-next');
-    assignSetup.setAttribute('aria-pressed',String(assigningControl==='setup'));
-    assignNext.setAttribute('aria-pressed',String(assigningControl==='next'));
-    const hints={
-        setup:'Select a key for Setup.',
-        next:'Select the left key for NEXT. CLEAR will go immediately to its right.'
+    const assignments={
+        setup:{index:setupIndex,label:'Setup',positions:setupKeys},
+        next:{index:nextIndex,label:'NEXT',positions:nextKeys},
+        clear:{index:clearIndex,label:'CLEAR',positions:clearKeys}
     };
-    document.querySelector('#setup-help').textContent=hints[assigningControl] ??
-        'Setup: key '+(setupIndex+1)+' · NEXT and CLEAR: keys '+(nextIndex+1)+'–'+(nextIndex+2)+'.';
+    for(const name of Object.keys(assignments)){
+        document.querySelector('#assign-'+name).setAttribute('aria-pressed',String(assigningControl===name));
+    }
+    const assignment=assignments[assigningControl];
+    document.querySelector('#setup-help').textContent=assignment
+        ? 'Select a key for '+assignment.label+'.'
+        : Object.values(assignments).map(({index,label})=>label+': key '+(index+1)).join(' · ');
     preview.style.setProperty('--deck-columns',columns);
     preview.style.setProperty('--deck-width',columns*86+'px');
     preview.replaceChildren();
@@ -379,21 +398,18 @@ function renderDeck(){
             key.ondragleave=()=>key.classList.remove('drop-target');
             key.ondrop=event=>dropOnKey(event,rowIndex);
         }
-        if(assigningControl){
-            const choosingSetup=assigningControl==='setup';
-            const valid=choosingSetup ? index!==nextIndex && index!==nextIndex+1 :
-                index%columns!==columns-1 && index!==setupIndex && index+1!==setupIndex;
-            key.disabled=!valid;
+        if(assignment){
+            key.disabled=Object.hasOwn(controls,index) && index!==assignment.index;
             key.draggable=false;
             key.ondragover=null;
             key.ondrop=null;
             key.setAttribute('aria-label','Key '+(index+1)+(label?': '+label:''));
             key.onclick=()=>{
-                const positions=choosingSetup?setupKeys:nextKeys;
-                positions[total]=index;
+                assignment.positions[total]=index;
+                const control=assigningControl;
                 assigningControl=null;
                 renderDeck();
-                (choosingSetup?assignSetup:assignNext).focus();
+                document.querySelector('#assign-'+control).focus();
             };
         }
         preview.append(key);
@@ -416,16 +432,18 @@ if(admin){
             else link.removeAttribute('aria-current');
         }
         document.querySelector('#config-subtitle').textContent=pages[selected];
+        if(selected==='about')loadPendingUpdate();
     }
     document.querySelector('#monitor-title-form').onsubmit=saveMonitorTitle;
+    document.querySelector('#update-form').onsubmit=stageUpdate;
     window.addEventListener('hashchange',selectConfigPage);
     selectConfigPage();
     document.querySelector('#deck-size').onchange=()=>{
         assigningControl=null;
         renderDeck();
     };
-    for(const [id,control] of [['assign-setup','setup'],['assign-next','next']]){
-        document.getElementById(id).onclick=()=>{
+    for(const control of ['setup','next','clear']){
+        document.querySelector('#assign-'+control).onclick=()=>{
             assigningControl=assigningControl===control?null:control;
             selectedRow=null;
             renderDeck();
@@ -447,8 +465,42 @@ if(admin){
 async function save(){try{await api('/api/config','POST',{
     buttons:editorRows().map(row=>({name:rowName(row),color:row.children[1].value})),
     setup_keys:setupKeys,
-    next_keys:nextKeys
+    next_keys:nextKeys,
+    clear_keys:clearKeys
 });initialized=false;await refresh();document.querySelector('#editor-status').textContent='Configuration saved.'}catch(e){alert(e.message)}}
+function showPendingUpdate(update){
+    const status=document.querySelector('#update-status');
+    const command=document.querySelector('#update-command');
+    status.textContent=update?'Staged '+update.version+' · SHA-256 '+update.sha256:'No update staged.';
+    command.hidden=!update;
+    command.textContent=update?'cd "$HOME/evs-cue"\npython3 update_package.py TRUSTED_SHA256':'';
+}
+
+async function loadPendingUpdate(){
+    try{showPendingUpdate((await api('/api/update')).update)}catch(error){
+        document.querySelector('#update-status').textContent=error.message;
+    }
+}
+
+async function stageUpdate(event){
+    event.preventDefault();
+    const form=event.currentTarget;
+    const input=document.querySelector('#update-package');
+    if(!input.files.length)return;
+    const submit=form.querySelector('button');
+    submit.disabled=true;
+    const body=new FormData();
+    body.append('package',input.files[0]);
+    try{
+        showPendingUpdate((await api('/api/update','POST',body)).update);
+        form.reset();
+    }catch(error){
+        document.querySelector('#update-status').textContent=error.message;
+    }finally{
+        submit.disabled=false;
+    }
+}
+
 let initializedTitle=false;
 async function saveMonitorTitle(event){
     event.preventDefault();
@@ -501,7 +553,7 @@ if(logoSource){
 }else{
     logo.removeAttribute('src');
 }
-if(admin){const countChanged=deckCount!==s.queue.length;deckCount=s.queue.length;let controls=document.querySelector('#controls');controls.replaceChildren();s.buttons.forEach((b,i)=>{let el=document.createElement('button');const swatch=document.createElement('span');swatch.className='queue-swatch';swatch.style.background=b.color;swatch.setAttribute('aria-hidden','true');el.append(swatch,b.name);el.onclick=()=>act('add',i);controls.append(el)});if(!initialized){document.querySelector('#edit').replaceChildren();selectedRow=null;assigningControl=null;setupKeys={...s.setup_keys};nextKeys={...s.next_keys};s.buttons.forEach(button=>addRow(button));renderDeck();initialized=true}else if(countChanged){document.querySelector('#deck-preview [data-control="next"]').textContent='NEXT '+deckCount}}
+if(admin){const countChanged=deckCount!==s.queue.length;deckCount=s.queue.length;let controls=document.querySelector('#controls');controls.replaceChildren();s.buttons.forEach((b,i)=>{let el=document.createElement('button');const swatch=document.createElement('span');swatch.className='queue-swatch';swatch.style.background=b.color;swatch.setAttribute('aria-hidden','true');el.append(swatch,b.name);el.onclick=()=>act('add',i);controls.append(el)});if(!initialized){document.querySelector('#edit').replaceChildren();selectedRow=null;assigningControl=null;setupKeys={...s.setup_keys};nextKeys={...s.next_keys};clearKeys={...s.clear_keys};s.buttons.forEach(button=>addRow(button));renderDeck();initialized=true}else if(countChanged){document.querySelector('#deck-preview [data-control="next"]').textContent='NEXT '+deckCount}}
 else{
     const visibleCues=s.queue.slice(0,7);
     const snapshot=JSON.stringify(visibleCues);

@@ -34,6 +34,12 @@ class StreamDeckPageTest(unittest.TestCase):
         self.assertEqual(keys[0][1], 'NEXT\n7')
         self.assertTrue(all(keys[index][2] == '#000000' for index in (0, 1, 4)))
 
+    def test_next_and_clear_can_use_separate_rows(self):
+        buttons = [{'name': 'RED', 'color': '#ff0000'}, {'name': 'BLUE', 'color': '#0000ff'}]
+        keys = cue_keys(6, {'6': 4}, buttons, 7, {'6': 2}, {'6': 0})
+        self.assertEqual([key[0] for key in keys], ['clear', 0, 'next', 1, 'setup', 'empty'])
+        self.assertEqual(keys[2][1], 'NEXT\n7')
+
     def test_short_press_cancels_and_hold_fires_once(self):
         self.controller.key_change(4, True, 10)
         self.assertEqual(self.controller.countdown(10), ('reboot', 3))

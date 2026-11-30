@@ -2,7 +2,7 @@
 
 [Svenska](INSTALLATION.md) · [English](INSTALLATION.en.md)
 
-This guide covers **v0.1-rc.4** on Raspberry Pi OS Desktop (64-bit). This release candidate is for hardware testing before the final v0.1 release.
+This guide covers **v0.1-rc.5** on Raspberry Pi OS Desktop (64-bit). This release candidate is for hardware testing before the final v0.1 release.
 
 ## 1. Recommended equipment
 
@@ -19,14 +19,14 @@ Install Raspberry Pi OS Desktop (64-bit) with Raspberry Pi Imager and create a r
 
 ## 3. Copy the versioned ZIP
 
-Copy `evs-cue-v0.1-rc.4.zip` to the Pi, for example to its **Downloads** folder with a USB drive. The Pi does not need Git or GitHub credentials.
+Copy `evs-cue-v0.1-rc.5.zip` to the Pi, for example to its **Downloads** folder with a USB drive. The Pi does not need Git or GitHub credentials.
 
 ## 4. Install EVS Cue
 
 Open Terminal as the regular desktop user. If the ZIP is in Downloads, run:
 
 ```bash
-unzip -o "$HOME/Downloads/evs-cue-v0.1-rc.4.zip" -d "$HOME"
+unzip -o "$HOME/Downloads/evs-cue-v0.1-rc.5.zip" -d "$HOME"
 cd "$HOME/evs-cue"
 bash install.sh
 ```
@@ -64,9 +64,9 @@ Open **Webconfig** and sign in as `admin` with the configured password. The scre
 
 ![Queue controls page, with the colour cue buttons above NEXT and CLEAR](screenshots/webconfig-queue-controls.png)
 
-The physical deck opens on **Setup**. Press **Cue** to open the queue controls. To place the return key, choose your model in Webconfig, select **Assign Setup key**, click a key in the preview, and save. To move **NEXT** and **CLEAR**, select **Assign NEXT + CLEAR** and choose where NEXT goes. CLEAR sits immediately to its right. Save to apply the new positions.
+The physical deck opens on **Setup**. Press **Cue** to open the queue controls. To place the return key, choose your model in Webconfig, select **Assign Setup key**, click a key in the preview, and save. Use **Assign NEXT key** and **Assign CLEAR key** to place the controls independently. Save to apply the new positions.
 
-![Assigning the NEXT and CLEAR pair on the Cue page](screenshots/webconfig-assign-controls.png)
+![Assigning Stream Deck controls on the Cue page](screenshots/webconfig-assign-controls.png)
 
 Setup shows the NEP logo and the Pi’s IPv4 address. Hold **Restart** or **Shutdown** for three seconds. The key above counts down, and releasing early cancels. Restart reboots the Pi. Shutdown powers it off.
 
@@ -117,7 +117,16 @@ If the Stream Deck is missing, check the USB cable, power, udev rules, and group
 
 Back up `$HOME/evs-cue/data/` before each update. It contains the saved colours, Setup key positions, uploaded logo, and the installer-managed password file. Keep the backup private.
 
-Use a maintenance window with an empty queue. Copy the newer versioned ZIP to the Pi and run the same commands from section 4 with the new filename. Extract to the same directory and run `bash install.sh` again. Saved settings and the password stay in `data/`, and existing systemd password overrides stay in effect. Reload the kiosk once the installation finishes.
+Use a maintenance window with an empty queue. In Webconfig, open **About → Version update** and stage the newer ZIP. On the Pi, run the command below with the SHA-256 checksum from your trusted copy of that ZIP. The staged version and checksum are shown in Webconfig for comparison.
+
+```bash
+cd "$HOME/evs-cue"
+python3 update_package.py TRUSTED_SHA256
+```
+
+The local installer applies the update and restarts both services. For a direct installation or a device that cannot stage an update, use the ZIP workflow below.
+
+ Copy the newer versioned ZIP to the Pi and run the same commands from section 4 with the new filename. Extract to the same directory and run `bash install.sh` again. Saved settings and the password stay in `data/`, and existing systemd password overrides stay in effect. Reload the kiosk once the installation finishes.
 
 If you need to roll back, use the previously verified ZIP and restore its matching data backup. Run the installer and repeat acceptance testing.
 

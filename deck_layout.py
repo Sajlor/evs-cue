@@ -1,38 +1,42 @@
 """Shared Stream Deck configuration and key mappings."""
 
-COLUMNS_BY_MODEL = {'6': 3, '15': 5, '32': 8}
+KEY_TOTALS = {'6': 6, '15': 15, '32': 32}
 
 
-def valid_control_keys(setup_positions, next_positions):
-    for positions in (setup_positions, next_positions):
-        if not isinstance(positions, dict) or any(
-            model not in COLUMNS_BY_MODEL or type(index) is not int
-            for model, index in positions.items()
+def legacy_clear_keys(next_positions):
+    return {model: index + 1 for model, index in next_positions.items()}
+
+
+def valid_control_keys(setup_positions, next_positions, clear_positions):
+    positions = (setup_positions, next_positions, clear_positions)
+    for mapping in positions:
+        if not isinstance(mapping, dict) or any(
+            model not in KEY_TOTALS or type(index) is not int
+            for model, index in mapping.items()
         ):
             return False
-    for model, columns in COLUMNS_BY_MODEL.items():
-        total = int(model)
-        setup = setup_positions.get(model, total - 3)
-        next_key = next_positions.get(model, total - 2)
-        if (not 0 <= setup < total or not 0 <= next_key < total - 1
-                or next_key % columns == columns - 1 or setup in (next_key, next_key + 1)):
+    for model, total in KEY_TOTALS.items():
+        keys = [mapping.get(model, total - 3 + offset)
+                for offset, mapping in enumerate(positions)]
+        if len(set(keys)) != 3 or any(not 0 <= key < total for key in keys):
             return False
     return True
 
 
-def cue_keys(key_count, positions, buttons, count, next_positions=None):
+def cue_keys(key_count, positions, buttons, count, next_positions=None, clear_positions=None):
     """Build the physical page. Colour indices skip the three control keys."""
     keys = [('empty', '', '#10162c')] * key_count
     model = str(key_count)
     back = positions.get(model, key_count - 3)
     next_key = (next_positions or {}).get(model, key_count - 2)
-    reserved = {back, next_key, next_key + 1}
+    clear_key = next_key + 1 if clear_positions is None else clear_positions.get(model, key_count - 1)
+    reserved = {back, next_key, clear_key}
     colour_keys = (key for key in range(key_count) if key not in reserved)
     for index, (key, button) in enumerate(zip(colour_keys, buttons)):
         keys[key] = (index, button['name'], button['color'])
     keys[back] = ('setup', 'Setup', '#000000')
     keys[next_key] = ('next', f'NEXT\n{count}', '#000000')
-    keys[next_key + 1] = ('clear', 'CLEAR', '#000000')
+    keys[clear_key] = ('clear', 'CLEAR', '#000000')
     return keys
 
 

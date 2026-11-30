@@ -3,6 +3,7 @@ import io
 import os
 import tempfile
 import unittest
+import zipfile
 from contextlib import ExitStack
 from pathlib import Path
 from unittest.mock import patch
@@ -20,7 +21,7 @@ class CueWorkflowTest(unittest.TestCase):
 
         fixtures.enter_context(patch.multiple(
             server, data=data, logo_path=data / 'logo.png',
-            config=server.defaults, setup_keys={}, next_keys={}, monitor_title=server.DEFAULT_MONITOR_TITLE, queue=[], PASSWORD='test-password',
+            config=server.defaults, setup_keys={}, next_keys={}, clear_keys={}, monitor_title=server.DEFAULT_MONITOR_TITLE, queue=[], PASSWORD='test-password',
         ))
         self.server = server
         self.data = data
@@ -74,7 +75,7 @@ class CueWorkflowTest(unittest.TestCase):
         buttons = [{'name': 'RED', 'color': '#ff0000'}]
         path = self.data / 'config.json'
         path.write_text('[{"name":"RED","color":"#ff0000"}]')
-        self.assertEqual(self.server.load_config(path), (buttons, {}, {}, 'EVS Cue'))
+        self.assertEqual(self.server.load_config(path), (buttons, {}, {}, {}, 'EVS Cue'))
         setup_keys = {'6': 1, '15': 5, '32': 20}
         saved = self.client.post(
             '/api/config', json={'buttons': buttons, 'setup_keys': setup_keys},
@@ -89,23 +90,61 @@ class CueWorkflowTest(unittest.TestCase):
         legacy = self.client.post('/api/config', json=buttons, headers=self.admin)
         self.assertEqual(legacy.status_code, 200)
         self.assertEqual(self.state()['setup_keys'], setup_keys)
-        self.assertEqual(self.server.load_config(path), (buttons, setup_keys, {}, 'EVS Cue'))
+        self.assertEqual(self.server.load_config(path), (buttons, setup_keys, {}, {}, 'EVS Cue'))
 
-    def test_next_clear_pair_stays_adjacent_and_cannot_overlap_setup(self):
+    def test_next_and_clear_are_independent_and_legacy_pairs_keep_their_positions(self):
         buttons = [{'name': 'RED', 'color': '#ff0000'}]
-        valid = {'buttons': buttons, 'setup_keys': {'15': 13}, 'next_keys': {'15': 0}}
+        path = self.data / 'config.json'
+        legacy = {'buttons': buttons, 'setup_keys': {'15': 13}, 'next_keys': {'15': 0}}
+        saved = self.client.post('/api/config', json=legacy, headers=self.admin)
+        self.assertEqual(saved.status_code, 200)
+        self.assertEqual(self.state()['clear_keys'], {'15': 1})
+        valid = {**legacy, 'next_keys': {'15': 4}, 'clear_keys': {'15': 11}}
         response = self.client.post('/api/config', json=valid, headers=self.admin)
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(self.state()['next_keys'], {'15': 0})
-        for invalid in (4, 12, 13, 14, -1):
+        self.assertEqual(self.state()['next_keys'], {'15': 4})
+        self.assertEqual(self.state()['clear_keys'], {'15': 11})
+        for invalid in (4, 13, 15, -1, True):
             response = self.client.post(
-                '/api/config', json={**valid, 'next_keys': {'15': invalid}}, headers=self.admin
+                '/api/config', json={**valid, 'clear_keys': {'15': invalid}}, headers=self.admin
             )
             self.assertEqual(response.status_code, 400)
-        legacy = self.client.post('/api/config', json=buttons, headers=self.admin)
-        self.assertEqual(legacy.status_code, 200)
-        self.assertEqual(self.server.load_config(self.data / 'config.json'),
-                         (buttons, {'15': 13}, {'15': 0}, 'EVS Cue'))
+        legacy_save = self.client.post('/api/config', json=buttons, headers=self.admin)
+        self.assertEqual(legacy_save.status_code, 200)
+        self.assertEqual(self.server.load_config(path),
+                         (buttons, {'15': 13}, {'15': 4}, {'15': 11}, 'EVS Cue'))
+
+    def test_update_upload_is_authenticated_and_rejects_unsafe_paths(self):
+        from update_package import REQUIRED
+
+        path = '/api/update'
+        self.assertEqual(self.client.get(path).status_code, 401)
+        self.assertEqual(self.client.post(path).status_code, 401)
+        self.assertIsNone(self.client.get(path, headers=self.admin).get_json()['update'])
+
+        def archive(extra=None):
+            data = io.BytesIO()
+            with zipfile.ZipFile(data, 'w') as package:
+                for name in REQUIRED:
+                    content = '{"version":"v0.1-rc.99"}' if name == 'version.json' else ''
+                    package.writestr('evs-cue/' + name, content)
+                if extra:
+                    package.writestr(extra, 'unsafe')
+            data.seek(0)
+            return data
+
+        staged = self.client.post(path, data={'package': (archive(), 'update.zip')},
+                                  headers=self.admin)
+        self.assertEqual(staged.status_code, 200)
+        status = staged.get_json()['update']
+        self.assertEqual(status['version'], 'v0.1-rc.99')
+        self.assertEqual(len(status['sha256']), 64)
+        invalid = self.client.post(
+            path, data={'package': (archive('evs-cue/../outside'), 'update.zip')},
+            headers=self.admin,
+        )
+        self.assertEqual(invalid.status_code, 400)
+        self.assertEqual(self.client.get(path, headers=self.admin).get_json()['update'], status)
 
     def test_monitor_title_requires_admin_and_persists_with_key_configuration(self):
         endpoint = '/api/monitor-title'
@@ -120,7 +159,7 @@ class CueWorkflowTest(unittest.TestCase):
         self.assertEqual(self.client.post('/api/config', json=buttons,
                                           headers=self.admin).status_code, 200)
         self.assertEqual(self.server.load_config(self.data / 'config.json'),
-                         (buttons, {}, {}, 'STUDIO 2'))
+                         (buttons, {}, {}, {}, 'STUDIO 2'))
         for path in ('/', '/monitor'):
             self.assertIn('STUDIO 2', self.client.get(path).get_data(as_text=True))
         reset = self.client.post(endpoint, json={'title': ''}, headers=self.admin)

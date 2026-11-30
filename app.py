@@ -1,8 +1,9 @@
-import os, json, re, threading, io, hmac
+import os, json, re, threading, io, hmac, zipfile
 from pathlib import Path
 from flask import Flask, abort, request, jsonify, send_file, render_template, Response
 from PIL import Image
-from deck_layout import valid_control_keys
+from deck_layout import legacy_clear_keys, valid_control_keys
+from update_package import MAX_ARCHIVE, STAGED_NAME, inspect_package, stage_package
 app=Flask(__name__)
 release = json.loads(Path(__file__).with_name('version.json').read_text())
 app.config['MAX_CONTENT_LENGTH']=4*1024*1024
@@ -14,15 +15,17 @@ MAX_MONITOR_TITLE_LENGTH = 50
 defaults=[{'name':n,'color':c} for n,c in [('RED','#e53935'),('GREEN','#43a047'),('BLUE','#1565c0'),('YELLOW','#ffeb3b'),('ORANGE','#fb8c00'),('PURPLE','#8e24aa'),('WHITE','#ffffff')]]
 def load_config(path):
     if not path.exists():
-        return defaults, {}, {}, DEFAULT_MONITOR_TITLE
+        return defaults, {}, {}, {}, DEFAULT_MONITOR_TITLE
     saved = json.loads(path.read_text())
     if isinstance(saved, list):
-        return saved, {}, {}, DEFAULT_MONITOR_TITLE
-    return (saved['buttons'], saved.get('setup_keys', {}), saved.get('next_keys', {}),
+        return saved, {}, {}, {}, DEFAULT_MONITOR_TITLE
+    next_positions = saved.get('next_keys', {})
+    clear_positions = saved['clear_keys'] if 'clear_keys' in saved else legacy_clear_keys(next_positions)
+    return (saved['buttons'], saved.get('setup_keys', {}), next_positions, clear_positions,
             saved.get('monitor_title', DEFAULT_MONITOR_TITLE))
 
 
-config, setup_keys, next_keys, monitor_title = load_config(data / 'config.json')
+config, setup_keys, next_keys, clear_keys, monitor_title = load_config(data / 'config.json')
 queue=[]
 def load_password(data_path):
     override = os.getenv('EVS_CONFIG_PASSWORD')
@@ -37,7 +40,7 @@ def load_password(data_path):
 PASSWORD = load_password(data)
 @app.before_request
 def protect_config():
-    protected = request.path.rstrip('/') == '/config' or (request.path.startswith('/api/') and request.method not in ('GET','HEAD','OPTIONS'))
+    protected = request.path.rstrip('/') in ('/config', '/api/update') or (request.path.startswith('/api/') and request.method not in ('GET','HEAD','OPTIONS'))
     if not protected:
         return
     # Local Stream Deck worker may submit JSON queue actions only.
@@ -72,7 +75,7 @@ def state():
         else:
             logo_version = f'{stat.st_ino}-{stat.st_mtime_ns}'
         return jsonify(queue=queue, buttons=config, logo=logo_version is not None,
-                       logo_version=logo_version, setup_keys=setup_keys, next_keys=next_keys, monitor_title=monitor_title)
+                       logo_version=logo_version, setup_keys=setup_keys, next_keys=next_keys, clear_keys=clear_keys, monitor_title=monitor_title)
 @app.post('/api/action')
 def action():
     body=request.get_json(silent=True) or {}
@@ -90,28 +93,36 @@ def action():
     return jsonify(ok=True)
 @app.post('/api/config')
 def save():
-    global config, setup_keys, next_keys
+    global config, setup_keys, next_keys, clear_keys
     body=request.get_json(silent=True)
     items=body.get('buttons') if isinstance(body, dict) else body
     positions=body.get('setup_keys') if isinstance(body, dict) else None
-    pair_positions=body.get('next_keys') if isinstance(body, dict) else None
+    next_positions=body.get('next_keys') if isinstance(body, dict) else None
+    clear_positions=body.get('clear_keys') if isinstance(body, dict) else None
     if not isinstance(items,list) or not 1<=len(items)<=30: return jsonify(error='Invalid list'),400
     for item in items:
         if not isinstance(item,dict) or not isinstance(item.get('name'),str) or not 1<=len(item['name'])<=40 or not isinstance(item.get('color'),str) or not re.fullmatch(r'#[0-9a-fA-F]{6}',item['color']): return jsonify(error='Invalid button'),400
     with lock:
         if positions is None:
             positions = setup_keys
-        if pair_positions is None:
-            pair_positions = next_keys
-        if not valid_control_keys(positions, pair_positions):
+        if clear_positions is None:
+            # Earlier clients stored only the left position of the pair.
+            if isinstance(next_positions, dict) and all(type(i) is int for i in next_positions.values()):
+                clear_positions = legacy_clear_keys(next_positions)
+            else:
+                clear_positions = clear_keys
+        if next_positions is None:
+            next_positions = next_keys
+        if not valid_control_keys(positions, next_positions, clear_positions):
             return jsonify(error='Invalid or overlapping Stream Deck control positions'),400
-        write_config(items, positions, pair_positions, monitor_title)
-        config, setup_keys, next_keys = items, positions, pair_positions
+        write_config(items, positions, next_positions, clear_positions, monitor_title)
+        config, setup_keys, next_keys, clear_keys = items, positions, next_positions, clear_positions
     return jsonify(ok=True)
-def write_config(buttons, setup_positions, pair_positions, title):
+def write_config(buttons, setup_positions, next_positions, clear_positions, title):
     tmp = data / 'config.tmp'
     tmp.write_text(json.dumps({
-        'buttons': buttons, 'setup_keys': setup_positions, 'next_keys': pair_positions,
+        'buttons': buttons, 'setup_keys': setup_positions, 'next_keys': next_positions,
+        'clear_keys': clear_positions,
         'monitor_title': title,
     }))
     tmp.replace(data / 'config.json')
@@ -126,9 +137,27 @@ def save_monitor_title():
         return jsonify(error='Monitor title must be at most 50 characters'), 400
     title = title.strip() or DEFAULT_MONITOR_TITLE
     with lock:
-        write_config(config, setup_keys, next_keys, title)
+        write_config(config, setup_keys, next_keys, clear_keys, title)
         monitor_title = title
     return jsonify(ok=True, monitor_title=title)
+
+
+@app.route('/api/update', methods=('GET', 'POST'))
+def pending_update():
+    path = data / STAGED_NAME
+    try:
+        if request.method == 'POST':
+            upload = request.files.get('package')
+            if upload is None:
+                return jsonify(error='Choose an EVS Cue ZIP file.'), 400
+            return jsonify(update=stage_package(upload.stream.read(MAX_ARCHIVE + 1), path))
+        if not path.exists():
+            return jsonify(update=None)
+        with path.open('rb') as staged:
+            metadata, _ = inspect_package(staged.read(MAX_ARCHIVE + 1))
+        return jsonify(update=None if metadata['version'] == release['version'] else metadata)
+    except (ValueError, zipfile.BadZipFile, RuntimeError, NotImplementedError) as error:
+        return jsonify(error=str(error)), 400
 
 
 @app.post('/api/logo')

@@ -1,19 +1,19 @@
-# EVS Cue v0.1-rc.4
+# EVS Cue v0.1-rc.5
 FIFO colour cue display for broadcast operations on Raspberry Pi.
 
 ## Install on a Raspberry Pi
 
-**v0.1-rc.4** is the hardware-test package. On Raspberry Pi OS Desktop (64-bit), copy the versioned ZIP to the Pi and run the commands below. The installer needs internet access for dependencies.
+**v0.1-rc.5** is the hardware-test package. On Raspberry Pi OS Desktop (64-bit), copy the versioned ZIP to the Pi and run the commands below. The installer needs internet access for dependencies.
 
 ```bash
-unzip -o "$HOME/Downloads/evs-cue-v0.1-rc.4.zip" -d "$HOME"
+unzip -o "$HOME/Downloads/evs-cue-v0.1-rc.5.zip" -d "$HOME"
 cd "$HOME/evs-cue"
 bash install.sh
 ```
 
 Choose a password for `admin` and whether the Pi should boot straight into the HDMI kiosk. The installer starts the services and prints the Webconfig URL. Connect HDMI and the Stream Deck. The monitor shows the first seven cues, and the queue counter includes all pending cues. Set its title and upload a replacement logo in Webconfig under **Monitor title and logo**.
 
-For upgrades, extract the newer ZIP into the same location. The `data/` directory holds the configuration, uploaded logo, and installer-managed password. Back it up before updating. The queue resets on service restart.
+For upgrades, use **About → Version update** to stage a ZIP and follow the checksum verification steps in the installation guide. You can also extract the newer ZIP into the same location. The `data/` directory holds the configuration, uploaded logo, and installer-managed password. Back it up before updating. The queue resets on service restart.
 
 [Installation guide in English](docs/INSTALLATION.en.md) · [Installationsguide på svenska](docs/INSTALLATION.md)
 
@@ -31,7 +31,7 @@ This enables desktop auto-login, disables screen blanking, and configures Chromi
 ## Stream Deck
 The deck opens on **Setup** when the worker starts or the deck connects. Setup shows the NEP logo and the Pi's IPv4 address. Hold **Restart** or **Shutdown** for three seconds. The key above the control counts down to zero. Release early to cancel. Restart reboots the Pi and Shutdown powers it off. On the Mini, the Restart countdown temporarily replaces the IP display.
 
-Press **Cue** to operate the queue. **NEXT** (with counter) and **CLEAR** sit together. The **Setup** return key defaults to the third key from the end. In Webconfig, select your Stream Deck model, choose **Assign Setup key**, select its position, then save. Use **Assign NEXT + CLEAR** to move the two controls together on one row. Colours fill the remaining keys in order. Extra colours remain available in Webconfig.
+Press **Cue** to operate the queue. **NEXT** shows the queue count and **CLEAR** empties the queue. The **Setup** return key defaults to the third key from the end. In Webconfig, select your Stream Deck model, choose **Assign Setup key**, select its position, then save. Use **Assign NEXT key** and **Assign CLEAR key** to place those controls separately. Colours fill the remaining keys in order. Extra colours remain available in Webconfig.
 
 After extracting a newer ZIP into the same directory, run `bash install.sh` to update the worker service and install the sudoers rule for its account. The rule permits only `systemctl reboot` and `systemctl poweroff` without a password. Test the power keys on a Pi outside production.
 
