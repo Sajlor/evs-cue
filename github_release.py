@@ -68,7 +68,7 @@ def download_response(opener, url, headers, limit, follow_asset_redirect=False):
 
 def download_release(data, tag=''):
     if not isinstance(tag, str) or (tag and not re.fullmatch(VERSION_PATTERN, tag)):
-        raise ValueError('Enter a version tag such as v0.1 or v0.1-rc.5.')
+        raise ValueError('Enter a version tag such as v0.9 or v0.9-rc.5.')
     headers = {'Authorization': 'Bearer ' + read_token(data),
                'Accept': 'application/vnd.github+json', 'User-Agent': 'EVS-Cue',
                'X-GitHub-Api-Version': '2026-03-10'}

@@ -2,7 +2,7 @@
 
 [Svenska](INSTALLATION.md) · [English](INSTALLATION.en.md)
 
-This guide covers **v0.1** on Raspberry Pi OS Desktop (64-bit). Run the acceptance checklist on the target hardware before production use.
+This guide covers **v0.9** on Raspberry Pi OS Desktop (64-bit). Run the acceptance checklist on the target hardware before production use.
 
 ## 1. Recommended equipment
 
@@ -19,7 +19,7 @@ In Raspberry Pi Imager, select your Pi model, **Raspberry Pi OS (64-bit)** with 
 
 ## 3. Copy and extract the ZIP in File Manager
 
-1. Download `evs-cue-v0.1.zip` from the [v0.1 GitHub release](https://github.com/Sajlor/evs-cue/releases/tag/v0.1) and copy it to a USB drive on your computer. Plug the drive into the Pi.
+1. Download `evs-cue-v0.9.zip` from the [v0.9 GitHub release](https://github.com/Sajlor/evs-cue/releases/tag/v0.9) and copy it to a USB drive on your computer. Plug the drive into the Pi.
 2. On the Pi, open **File Manager** from the taskbar. Select the USB drive in the sidebar, right-click the ZIP, and choose **Copy**. Open **Downloads** and choose **Paste**.
 3. Double-click the ZIP in **Downloads** to open it in **Archive Manager**. Choose **Extract**, select your own **Home** folder as the destination, and extract all files. If offered an option to create an extra folder named after the ZIP, leave it off. The archive already contains its own `evs-cue` folder.
 4. In File Manager, open **Home → evs-cue**. You should see `install.sh`, `kiosk.sh`, and `setup-kiosk.sh` directly in that folder. Keep it there so the start-up settings point to a permanent location.
@@ -44,7 +44,7 @@ If double-click opens a text editor, close it. In File Manager, right-click `ins
 With the ZIP in Downloads, run:
 
 ```bash
-unzip -o "$HOME/Downloads/evs-cue-v0.1.zip" -d "$HOME"
+unzip -o "$HOME/Downloads/evs-cue-v0.9.zip" -d "$HOME"
 cd "$HOME/evs-cue"
 bash install.sh
 ```

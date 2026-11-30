@@ -2,7 +2,7 @@
 
 [Svenska](INSTALLATION.md) · [English](INSTALLATION.en.md)
 
-Guiden gäller **v0.1** på Raspberry Pi OS Desktop (64-bit). Genomför acceptanstestet på den aktuella hårdvaran före produktionsdrift.
+Guiden gäller **v0.9** på Raspberry Pi OS Desktop (64-bit). Genomför acceptanstestet på den aktuella hårdvaran före produktionsdrift.
 
 ## 1. Rekommenderad utrustning
 
@@ -19,7 +19,7 @@ I Raspberry Pi Imager väljer du Pi-modellen, **Raspberry Pi OS (64-bit)** med s
 
 ## 3. Kopiera och packa upp ZIP-filen i filhanteraren
 
-1. Hämta `evs-cue-v0.1.zip` från [v0.1-versionen på GitHub](https://github.com/Sajlor/evs-cue/releases/tag/v0.1) och kopiera den till ett USB-minne på din dator. Anslut USB-minnet till Pi-enheten.
+1. Hämta `evs-cue-v0.9.zip` från [v0.9-versionen på GitHub](https://github.com/Sajlor/evs-cue/releases/tag/v0.9) och kopiera den till ett USB-minne på din dator. Anslut USB-minnet till Pi-enheten.
 2. Öppna **Filhanteraren** i Pi-enhetens aktivitetsfält. Välj USB-minnet i sidopanelen, högerklicka på ZIP-filen och välj **Kopiera**. Öppna **Hämtningar** (**Downloads**) och välj **Klistra in**.
 3. Dubbelklicka på ZIP-filen i **Hämtningar** för att öppna den i arkivhanteraren. Välj **Packa upp** (**Extract**), välj din **hemmapp** som mål och packa upp alla filer. Om du får valet att skapa en extra mapp med ZIP-filens namn, låt det vara avmarkerat. Arkivet innehåller redan mappen `evs-cue`.
 4. Öppna **Hem → evs-cue** i filhanteraren. Kontrollera att `install.sh`, `kiosk.sh` och `setup-kiosk.sh` ligger direkt i den mappen. Behåll mappen där så att autostarten fortsätter att fungera.
@@ -44,7 +44,7 @@ Om en textredigerare öppnas när du dubbelklickar, stäng den. Högerklicka på
 Om ZIP-filen ligger i Downloads kan du köra:
 
 ```bash
-unzip -o "$HOME/Downloads/evs-cue-v0.1.zip" -d "$HOME"
+unzip -o "$HOME/Downloads/evs-cue-v0.9.zip" -d "$HOME"
 cd "$HOME/evs-cue"
 bash install.sh
 ```

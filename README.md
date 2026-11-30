@@ -1,9 +1,9 @@
-# EVS Cue v0.1
+# EVS Cue v0.9
 FIFO colour cue display for broadcast operations on Raspberry Pi.
 
 ## Install on a Raspberry Pi
 
-**v0.1** is the release package for Raspberry Pi OS Desktop (64-bit). Download `evs-cue-v0.1.zip` from the [v0.1 GitHub release](https://github.com/Sajlor/evs-cue/releases/tag/v0.1). The Pi needs internet access during installation.
+**v0.9** is the release package for Raspberry Pi OS Desktop (64-bit). Download `evs-cue-v0.9.zip` from the [v0.9 GitHub release](https://github.com/Sajlor/evs-cue/releases/tag/v0.9). The Pi needs internet access during installation.
 
 1. Copy the ZIP to the Pi’s **Downloads** folder with File Manager.
 2. Open the ZIP in Archive Manager and extract it to **Home**. The archive creates `Home/evs-cue`.
