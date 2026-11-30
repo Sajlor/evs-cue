@@ -2,7 +2,7 @@ import os, json, re, threading, io, hmac, zipfile
 from pathlib import Path
 from flask import Flask, abort, request, jsonify, send_file, render_template, Response
 from PIL import Image, ImageOps
-from deck_layout import legacy_clear_keys, valid_control_keys
+from deck_layout import legacy_clear_keys, valid_colour_layouts, valid_control_keys
 from github_release import download_release
 from update_package import MAX_ARCHIVE, STAGED_NAME, inspect_package, stage_package
 app=Flask(__name__)
@@ -16,17 +16,17 @@ MAX_MONITOR_TITLE_LENGTH = 50
 defaults=[{'name':n,'color':c} for n,c in [('RED','#e53935'),('GREEN','#43a047'),('BLUE','#1565c0'),('YELLOW','#ffeb3b'),('ORANGE','#fb8c00'),('PURPLE','#8e24aa'),('WHITE','#ffffff')]]
 def load_config(path):
     if not path.exists():
-        return defaults, {}, {}, {}, DEFAULT_MONITOR_TITLE
+        return defaults, {}, {}, {}, DEFAULT_MONITOR_TITLE, {}
     saved = json.loads(path.read_text())
     if isinstance(saved, list):
-        return saved, {}, {}, {}, DEFAULT_MONITOR_TITLE
+        return saved, {}, {}, {}, DEFAULT_MONITOR_TITLE, {}
     next_positions = saved.get('next_keys', {})
     clear_positions = saved['clear_keys'] if 'clear_keys' in saved else legacy_clear_keys(next_positions)
     return (saved['buttons'], saved.get('setup_keys', {}), next_positions, clear_positions,
-            saved.get('monitor_title', DEFAULT_MONITOR_TITLE))
+            saved.get('monitor_title', DEFAULT_MONITOR_TITLE), saved.get('colour_layouts', {}))
 
 
-config, setup_keys, next_keys, clear_keys, monitor_title = load_config(data / 'config.json')
+config, setup_keys, next_keys, clear_keys, monitor_title, colour_layouts = load_config(data / 'config.json')
 queue=[]
 def load_password(data_path):
     override = os.getenv('EVS_CONFIG_PASSWORD')
@@ -76,7 +76,7 @@ def state():
         else:
             logo_version = f'{stat.st_ino}-{stat.st_mtime_ns}'
         return jsonify(queue=queue, buttons=config, logo=logo_version is not None,
-                       logo_version=logo_version, setup_keys=setup_keys, next_keys=next_keys, clear_keys=clear_keys, monitor_title=monitor_title)
+                       logo_version=logo_version, setup_keys=setup_keys, next_keys=next_keys, clear_keys=clear_keys, monitor_title=monitor_title, colour_layouts=colour_layouts)
 @app.post('/api/action')
 def action():
     body=request.get_json(silent=True) or {}
@@ -94,12 +94,13 @@ def action():
     return jsonify(ok=True)
 @app.post('/api/config')
 def save():
-    global config, setup_keys, next_keys, clear_keys
+    global config, setup_keys, next_keys, clear_keys, colour_layouts
     body=request.get_json(silent=True)
     items=body.get('buttons') if isinstance(body, dict) else body
     positions=body.get('setup_keys') if isinstance(body, dict) else None
     next_positions=body.get('next_keys') if isinstance(body, dict) else None
     clear_positions=body.get('clear_keys') if isinstance(body, dict) else None
+    layouts=body.get('colour_layouts') if isinstance(body, dict) else None
     if not isinstance(items,list) or not 1<=len(items)<=30: return jsonify(error='Invalid list'),400
     for item in items:
         if not isinstance(item,dict) or not isinstance(item.get('name'),str) or not 1<=len(item['name'])<=40 or not isinstance(item.get('color'),str) or not re.fullmatch(r'#[0-9a-fA-F]{6}',item['color']): return jsonify(error='Invalid button'),400
@@ -116,15 +117,28 @@ def save():
             next_positions = next_keys
         if not valid_control_keys(positions, next_positions, clear_positions):
             return jsonify(error='Invalid or overlapping Stream Deck control positions'),400
-        write_config(items, positions, next_positions, clear_positions, monitor_title)
-        config, setup_keys, next_keys, clear_keys = items, positions, next_positions, clear_positions
+        if layouts is None:
+            # Older clients can still save the colour order and reserved keys.
+            layouts = {}
+            for model, slots in colour_layouts.items():
+                total = len(slots)
+                reserved = {positions.get(model, total - 3), next_positions.get(model, total - 2),
+                            clear_positions.get(model, total - 1)}
+                layouts[model] = [index if index is not None and index < len(items) and key not in reserved
+                                  else None for key, index in enumerate(slots)]
+        if not valid_colour_layouts(layouts, len(items), positions, next_positions, clear_positions):
+            return jsonify(error='Invalid or overlapping colour key positions'), 400
+        write_config(items, positions, next_positions, clear_positions, monitor_title, layouts)
+        config, setup_keys, next_keys, clear_keys, colour_layouts = (
+            items, positions, next_positions, clear_positions, layouts
+        )
     return jsonify(ok=True)
-def write_config(buttons, setup_positions, next_positions, clear_positions, title):
+def write_config(buttons, setup_positions, next_positions, clear_positions, title, layouts):
     tmp = data / 'config.tmp'
     tmp.write_text(json.dumps({
         'buttons': buttons, 'setup_keys': setup_positions, 'next_keys': next_positions,
         'clear_keys': clear_positions,
-        'monitor_title': title,
+        'monitor_title': title, 'colour_layouts': layouts,
     }))
     tmp.replace(data / 'config.json')
 
@@ -138,7 +152,7 @@ def save_monitor_title():
         return jsonify(error='Monitor title must be at most 50 characters'), 400
     title = title.strip() or DEFAULT_MONITOR_TITLE
     with lock:
-        write_config(config, setup_keys, next_keys, clear_keys, title)
+        write_config(config, setup_keys, next_keys, clear_keys, title, colour_layouts)
         monitor_title = title
     return jsonify(ok=True, monitor_title=title)
 

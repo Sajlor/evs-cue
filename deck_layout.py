@@ -23,7 +23,28 @@ def valid_control_keys(setup_positions, next_positions, clear_positions):
     return True
 
 
-def cue_keys(key_count, positions, buttons, count, next_positions=None, clear_positions=None):
+def valid_colour_layouts(layouts, button_count, setup_positions, next_positions, clear_positions):
+    if not isinstance(layouts, dict):
+        return False
+    for model, slots in layouts.items():
+        total = KEY_TOTALS.get(model)
+        if total is None or not isinstance(slots, list) or len(slots) != total:
+            return False
+        reserved = {setup_positions.get(model, total - 3), next_positions.get(model, total - 2),
+                    clear_positions.get(model, total - 1)}
+        seen = set()
+        for key, index in enumerate(slots):
+            if index is None:
+                continue
+            if (key in reserved or type(index) is not int or not 0 <= index < button_count
+                    or index in seen):
+                return False
+            seen.add(index)
+    return True
+
+
+def cue_keys(key_count, positions, buttons, count, next_positions=None, clear_positions=None,
+             colour_layouts=None):
     """Build the physical page. Colour indices skip the three control keys."""
     keys = [('empty', '', '#10162c')] * key_count
     model = str(key_count)
@@ -31,8 +52,15 @@ def cue_keys(key_count, positions, buttons, count, next_positions=None, clear_po
     next_key = (next_positions or {}).get(model, key_count - 2)
     clear_key = next_key + 1 if clear_positions is None else clear_positions.get(model, key_count - 1)
     reserved = {back, next_key, clear_key}
-    colour_keys = (key for key in range(key_count) if key not in reserved)
-    for index, (key, button) in enumerate(zip(colour_keys, buttons)):
+    slots = (colour_layouts or {}).get(model)
+    if slots is None:
+        colour_keys = (key for key in range(key_count) if key not in reserved)
+        placement = ((key, index) for index, (key, _) in enumerate(zip(colour_keys, buttons)))
+    else:
+        placement = ((key, index) for key, index in enumerate(slots)
+                     if key not in reserved and index is not None and 0 <= index < len(buttons))
+    for key, index in placement:
+        button = buttons[index]
         keys[key] = (index, button['name'], button['color'])
     keys[back] = ('setup', 'Setup', '#000000')
     keys[next_key] = ('next', f'NEXT\n{count}', '#000000')

@@ -21,7 +21,7 @@ class CueWorkflowTest(unittest.TestCase):
 
         fixtures.enter_context(patch.multiple(
             server, data=data, logo_path=data / 'logo.png',
-            config=server.defaults, setup_keys={}, next_keys={}, clear_keys={}, monitor_title=server.DEFAULT_MONITOR_TITLE, queue=[], PASSWORD='test-password',
+            config=server.defaults, setup_keys={}, next_keys={}, clear_keys={}, colour_layouts={}, monitor_title=server.DEFAULT_MONITOR_TITLE, queue=[], PASSWORD='test-password',
         ))
         self.server = server
         self.data = data
@@ -75,7 +75,7 @@ class CueWorkflowTest(unittest.TestCase):
         buttons = [{'name': 'RED', 'color': '#ff0000'}]
         path = self.data / 'config.json'
         path.write_text('[{"name":"RED","color":"#ff0000"}]')
-        self.assertEqual(self.server.load_config(path), (buttons, {}, {}, {}, 'EVS Cue'))
+        self.assertEqual(self.server.load_config(path), (buttons, {}, {}, {}, 'EVS Cue', {}))
         setup_keys = {'6': 1, '15': 5, '32': 20}
         saved = self.client.post(
             '/api/config', json={'buttons': buttons, 'setup_keys': setup_keys},
@@ -90,7 +90,7 @@ class CueWorkflowTest(unittest.TestCase):
         legacy = self.client.post('/api/config', json=buttons, headers=self.admin)
         self.assertEqual(legacy.status_code, 200)
         self.assertEqual(self.state()['setup_keys'], setup_keys)
-        self.assertEqual(self.server.load_config(path), (buttons, setup_keys, {}, {}, 'EVS Cue'))
+        self.assertEqual(self.server.load_config(path), (buttons, setup_keys, {}, {}, 'EVS Cue', {}))
 
     def test_next_and_clear_are_independent_and_legacy_pairs_keep_their_positions(self):
         buttons = [{'name': 'RED', 'color': '#ff0000'}]
@@ -112,7 +112,7 @@ class CueWorkflowTest(unittest.TestCase):
         legacy_save = self.client.post('/api/config', json=buttons, headers=self.admin)
         self.assertEqual(legacy_save.status_code, 200)
         self.assertEqual(self.server.load_config(path),
-                         (buttons, {'15': 13}, {'15': 4}, {'15': 11}, 'EVS Cue'))
+                         (buttons, {'15': 13}, {'15': 4}, {'15': 11}, 'EVS Cue', {}))
 
     def test_update_upload_is_authenticated_and_rejects_unsafe_paths(self):
         from update_package import REQUIRED
@@ -146,6 +146,27 @@ class CueWorkflowTest(unittest.TestCase):
         self.assertEqual(invalid.status_code, 400)
         self.assertEqual(self.client.get(path, headers=self.admin).get_json()['update'], status)
 
+    def test_sparse_colour_layouts_persist_and_reject_invalid_positions(self):
+        buttons = [{'name': 'BLUE', 'color': '#1565c0'}, {'name': 'GOLD', 'color': '#ffd700'}]
+        slots = [None] * 15
+        slots[10], slots[3] = 0, 1
+        target = {'buttons': buttons, 'setup_keys': {}, 'next_keys': {}, 'clear_keys': {},
+                  'colour_layouts': {'15': slots}}
+        saved = self.client.post('/api/config', json=target, headers=self.admin)
+        self.assertEqual(saved.status_code, 200)
+        for key, index in ((12, 0), (2, 1), (5, 9), (5, True)):
+            invalid = slots.copy()
+            invalid[key] = index
+            response = self.client.post('/api/config', json={**target, 'colour_layouts': {'15': invalid}},
+                                        headers=self.admin)
+            self.assertEqual(response.status_code, 400)
+        self.assertEqual(self.state()['colour_layouts'], {'15': slots})
+        self.assertEqual(self.server.load_config(self.data / 'config.json')[-1], {'15': slots})
+        self.assertEqual(self.client.post('/api/config', json=buttons[:1],
+                                          headers=self.admin).status_code, 200)
+        self.assertIsNone(self.state()['colour_layouts']['15'][3])
+        self.assertEqual(self.state()['colour_layouts']['15'][10], 0)
+
     def test_monitor_title_requires_admin_and_persists_with_key_configuration(self):
         endpoint = '/api/monitor-title'
         title = {'title': '  STUDIO 2  '}
@@ -159,7 +180,7 @@ class CueWorkflowTest(unittest.TestCase):
         self.assertEqual(self.client.post('/api/config', json=buttons,
                                           headers=self.admin).status_code, 200)
         self.assertEqual(self.server.load_config(self.data / 'config.json'),
-                         (buttons, {}, {}, {}, 'STUDIO 2'))
+                         (buttons, {}, {}, {}, 'STUDIO 2', {}))
         for path in ('/', '/monitor'):
             self.assertIn('STUDIO 2', self.client.get(path).get_data(as_text=True))
         reset = self.client.post(endpoint, json={'title': ''}, headers=self.admin)
