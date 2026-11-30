@@ -1,40 +1,43 @@
 # EVS Cue v0.1
 FIFO colour cue display for broadcast operations on Raspberry Pi.
 
-## Install
-Use Raspberry Pi OS Desktop (64-bit), with Chromium and curl installed. Clone this private repository using your GitHub credentials, then:
-```sh
-cd evs-cue
-bash install.sh
-sudo reboot
-```
-Connect HDMI and a USB Stream Deck. Open http://localhost:8080/config to configure colours, upload a PNG logo and operate the queue. Remote monitor: http://PI-IP:8080/monitor. The first seven cues are displayed; the counter includes all pending cues. NEXT removes the oldest; CLEAR removes all. Configuration and logo persist; the queue intentionally resets on service restart.
+## Install on a Raspberry Pi
+
+**v0.1** is the release package for Raspberry Pi OS Desktop (64-bit). Download `evs-cue-v0.1.zip` from the [v0.1 GitHub release](https://github.com/Sajlor/evs-cue/releases/tag/v0.1). The Pi needs internet access during installation.
+
+1. Copy the ZIP to the Pi’s **Downloads** folder with File Manager.
+2. Open the ZIP in Archive Manager and extract it to **Home**. The archive creates `Home/evs-cue`.
+3. Open **Home → evs-cue**, double-click `install.sh`, and choose **Execute in Terminal**. Answer the installer’s prompts to set the Webconfig password and optionally enable HDMI kiosk boot.
+4. Open `http://localhost:8080/config` in Chromium on the Pi and sign in as `admin`.
+
+For upgrades from the desktop, extract the new ZIP into the same **Home** folder and launch the installer again. Keep a backup of `data/` with your settings, uploaded logo, and password. The queue resets on service restart.
+
+[Installation guide in English](docs/INSTALLATION.en.md) · [Installationsguide på svenska](docs/INSTALLATION.md)
 
 ## HDMI kiosk
-Run `bash kiosk.sh` from the desktop session. For automatic desktop startup, enable desktop auto-login and create ~/.config/autostart/evs-cue.desktop with:
-```ini
-[Desktop Entry]
-Type=Application
-Name=EVS Cue
-Exec=/bin/bash /absolute/path/to/evs-cue/kiosk.sh
-Terminal=false
-```
-On desktops that do not honor XDG autostart, use the compositor's autostart configuration instead. Disable screen blanking in Raspberry Pi settings.
+
+If you skipped kiosk setup during installation, open **Home → evs-cue** in File Manager. Double-click `setup-kiosk.sh` and choose **Execute in Terminal**.
+
+This enables desktop auto-login, disables screen blanking, and configures Chromium to open the HDMI monitor full-screen. Reboot when ready. To open the kiosk in the current desktop session, double-click `kiosk.sh` and choose **Execute in Terminal**.
 
 ## Stream Deck
-Physical keys map to configured colours in order. Last two keys are NEXT (with counter) and CLEAR. Remaining configured colours beyond physical capacity are available in webconfig. Replug after installation if necessary. USB device support depends on python-elgato-streamdeck.
+The deck opens on **Setup** when the worker starts or the deck connects. Setup shows the NEP logo and the Pi's IPv4 address. **Quit Chromium** at the top-right closes the kiosk and returns to the desktop. To reopen it, run `bash kiosk.sh`. Hold **Restart** or **Shutdown** for three seconds. The key above the control counts down to zero. Release early to cancel. Restart reboots the Pi and Shutdown powers it off. On the Mini, the Restart countdown temporarily replaces the IP display.
+
+Press **Cue** to operate the queue. **NEXT** shows the queue count and **CLEAR** empties the queue. The **Setup** return key defaults to the third key from the end. In Webconfig, select your Stream Deck model, choose **Assign Setup key**, select its position, then save. Use **Assign NEXT key** and **Assign CLEAR key** to place those controls separately. Colours fill the remaining keys in order. Extra colours remain available in Webconfig. **Queue controls** is a touch panel that mirrors the selected deck model and its saved key positions.
+
+Reopen `install.sh` from File Manager after extracting a newer ZIP into the same folder. This updates the worker service and installs its sudoers rule. The rule permits only `systemctl reboot` and `systemctl poweroff` without a password. Test the power keys on a Pi outside production.
 
 ## Operations
 `sudo systemctl status evs-cue evs-streamdeck`
 `journalctl -u evs-streamdeck -f`
 
-Webconfig and write APIs require HTTP Basic authentication (username admin; initial password supplied separately). Monitor and read APIs remain public. Local Stream Deck queue actions are exempt. HTTP has no TLS; use only on an isolated trusted production network and restrict port 8080 with ACLs. Polling interval is 250 ms, not frame-accurate.
+Webconfig and write APIs require HTTP Basic authentication (username `admin`; password chosen during installation). Monitor and read APIs remain public. Local Stream Deck queue actions are exempt. HTTP has no TLS; use only on an isolated trusted production network and restrict port 8080 with ACLs. Polling interval is 250 ms, not frame-accurate.
 
 ## Validation
-Initial implementation; physical Raspberry Pi, HDMI and Stream Deck acceptance testing required before live production.
+Run the physical Raspberry Pi, HDMI, and Stream Deck acceptance checks in the installation guide before production use.
 
 ## Webconfig authentication / Lösenord
-Username / Användarnamn: `admin`. Change the initial password using `sudo systemctl edit evs-cue` and add:
+Username / Användarnamn: `admin`. Override the installer-managed password using `sudo systemctl edit evs-cue` and add:
 ```ini
 [Service]
 Environment="EVS_CONFIG_PASSWORD=REPLACE_WITH_STRONG_PASSWORD"
