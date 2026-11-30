@@ -1,9 +1,9 @@
-# EVS Cue v0.1-rc.8
+# EVS Cue v0.1
 FIFO colour cue display for broadcast operations on Raspberry Pi.
 
 ## Install on a Raspberry Pi
 
-**v0.1-rc.8** is the hardware-test package for Raspberry Pi OS Desktop (64-bit). The Pi needs internet access during installation.
+**v0.1** is the release package for Raspberry Pi OS Desktop (64-bit). Download `evs-cue-v0.1.zip` from the [v0.1 GitHub release](https://github.com/Sajlor/evs-cue/releases/tag/v0.1). The Pi needs internet access during installation.
 
 1. Copy the ZIP to the Pi’s **Downloads** folder with File Manager.
 2. Open the ZIP in Archive Manager and extract it to **Home**. The archive creates `Home/evs-cue`.
@@ -34,7 +34,7 @@ Reopen `install.sh` from File Manager after extracting a newer ZIP into the same
 Webconfig and write APIs require HTTP Basic authentication (username `admin`; password chosen during installation). Monitor and read APIs remain public. Local Stream Deck queue actions are exempt. HTTP has no TLS; use only on an isolated trusted production network and restrict port 8080 with ACLs. Polling interval is 250 ms, not frame-accurate.
 
 ## Validation
-Initial implementation; physical Raspberry Pi, HDMI and Stream Deck acceptance testing required before live production.
+Run the physical Raspberry Pi, HDMI, and Stream Deck acceptance checks in the installation guide before production use.
 
 ## Webconfig authentication / Lösenord
 Username / Användarnamn: `admin`. Override the installer-managed password using `sudo systemctl edit evs-cue` and add:
