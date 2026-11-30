@@ -13,17 +13,35 @@ This guide covers **v0.1-rc.8** on Raspberry Pi OS Desktop (64-bit). This releas
 - USB-connected Elgato Stream Deck with physical display keys. The standard 15-key model is recommended. Verify compatibility with your exact model.
 - Wired Ethernet with a DHCP reservation or static IP set according to the network plan.
 
-## 2. Prepare the Raspberry Pi
+## 2. Prepare the Raspberry Pi desktop
 
-Install Raspberry Pi OS Desktop (64-bit) with Raspberry Pi Imager and create a regular desktop user. Connect Ethernet, HDMI, and the Stream Deck. The installer needs internet access to download dependencies. If the `unzip` command is missing, install it with `sudo apt update && sudo apt install unzip`.
+In Raspberry Pi Imager, select your Pi model, **Raspberry Pi OS (64-bit)** with the desktop, and the Pi’s microSD card or SSD. If Raspberry Pi OS Desktop is already installed, skip imaging. Boot the Pi and sign in to the desktop with the account that will run EVS Cue. Connect HDMI, the Stream Deck, and Ethernet or Wi-Fi. The installer needs internet access to download dependencies.
 
-## 3. Copy the versioned ZIP
+## 3. Copy and extract the ZIP in File Manager
 
-Copy `evs-cue-v0.1-rc.8.zip` to the Pi, for example to its **Downloads** folder with a USB drive. The Pi does not need Git or GitHub credentials.
+1. Copy `evs-cue-v0.1-rc.8.zip` to a USB drive on your computer. Plug the drive into the Pi.
+2. On the Pi, open **File Manager** from the taskbar. Select the USB drive in the sidebar, right-click the ZIP, and choose **Copy**. Open **Downloads** and choose **Paste**.
+3. Double-click the ZIP in **Downloads** to open it in **Archive Manager**. Choose **Extract**, select your own **Home** folder as the destination, and extract all files. If offered an option to create an extra folder named after the ZIP, leave it off. The archive already contains its own `evs-cue` folder.
+4. In File Manager, open **Home → evs-cue**. You should see `install.sh`, `kiosk.sh`, and `setup-kiosk.sh` directly in that folder. Keep it there so the start-up settings point to a permanent location.
 
-## 4. Install EVS Cue
+The Pi does not need Git or GitHub credentials to install from the copied ZIP.
 
-Open Terminal as the regular desktop user. If the ZIP is in Downloads, run:
+## 4. Run the installer from the desktop
+
+1. Double-click `install.sh` in **Home → evs-cue** and choose **Execute in Terminal** when asked. The installer opens its own window. You only need to answer the prompts.
+2. Choose and confirm the Webconfig password for `admin`. If the Pi asks for your desktop account password to approve installation, enter that password. Password characters are hidden as you type.
+3. Answer **y** and press **Enter** if the Pi should boot straight into the HDMI kiosk. This enables desktop auto-login and disables screen blanking. Otherwise accept **No**.
+4. After installation, open Chromium and go to `http://localhost:8080/config` on the Pi. Sign in as `admin` with the Webconfig password you just chose. Open **About** and check that the version matches the package.
+5. If you enabled the kiosk, use the desktop menu’s power options to **Reboot**. Check that the HDMI display opens full-screen and the Stream Deck opens on **Setup**. The Pi’s IP address is shown on that page. If the deck was plugged in during installation and is missing, unplug it and reconnect it.
+
+The installer sets up Chromium if needed, the Python environment, Stream Deck USB access, and the two EVS Cue services. It also grants the desktop account permission to run the two power commands used by the Stream Deck.
+
+If double-click opens a text editor, close it. In File Manager, right-click `install.sh`, open **Properties → Permissions**, and make sure **Execute** allows the owner to run it. On versions of File Manager that run executable files without asking, turn off that option in **Edit → Preferences** so you can select **Execute in Terminal**.
+
+<details>
+<summary>Terminal alternative</summary>
+
+With the ZIP in Downloads, run:
 
 ```bash
 unzip -o "$HOME/Downloads/evs-cue-v0.1-rc.8.zip" -d "$HOME"
@@ -31,16 +49,7 @@ cd "$HOME/evs-cue"
 bash install.sh
 ```
 
-On the first install, choose and confirm a Webconfig password for `admin`. The installer keeps the existing password on upgrades. It installs Chromium if needed, creates the Python environment, configures Stream Deck USB permissions, and starts both EVS Cue services. It also installs the sudoers rule for `systemctl reboot` and `systemctl poweroff`, which the physical Stream Deck uses.
-
-Choose whether to boot straight into the HDMI kiosk. The installer prints the Webconfig addresses once the app responds. Reconnect the Stream Deck if it was already plugged in. Reboot if necessary for new USB group membership.
-
-To verify the installation, run:
-
-```bash
-systemctl status evs-cue evs-streamdeck --no-pager
-curl -fsS http://127.0.0.1:8080/api/state
-```
+</details>
 
 ## 5. Webconfig and monitor
 
@@ -72,14 +81,9 @@ Setup shows the NEP logo and the Pi’s IPv4 address. Press **Quit Chromium** in
 
 ## 6. HDMI kiosk mode
 
-If you skipped kiosk setup during installation, open Terminal in the Raspberry Pi desktop and run:
+If you skipped kiosk setup during installation, open **Home → evs-cue** in File Manager. Double-click `setup-kiosk.sh` and choose **Execute in Terminal**. The script enables desktop auto-login, disables screen blanking, and sets Chromium to open the HDMI monitor full-screen. Use the desktop power menu to reboot and verify it starts without a manual sign-in.
 
-```bash
-cd "$HOME/evs-cue"
-bash setup-kiosk.sh
-```
-
-The script enables desktop auto-login, disables screen blanking, and configures Chromium to open the HDMI monitor full-screen. Use a dedicated kiosk account where local policy calls for one. Reboot when ready and verify that the monitor opens without signing in. To open it again from the desktop, run `bash kiosk.sh`. After upgrading, relaunch or reboot the kiosk once to enable the new Stream Deck control.
+To start the kiosk in the current desktop session, double-click `kiosk.sh` in the same folder and choose **Execute in Terminal**. You can return to the desktop using **Quit Chromium** on the Stream Deck’s **Setup** page. After upgrading, reopen or reboot the kiosk once to enable that key.
 
 ## 7. Acceptance testing before production
 
@@ -117,16 +121,22 @@ If the Stream Deck is missing, check the USB cable, power, udev rules, and group
 
 Back up `$HOME/evs-cue/data/` before each update. It contains the saved colours, Setup key positions, uploaded logo, and the installer-managed password file. Keep the backup private.
 
-Use a maintenance window with an empty queue. In Webconfig, open **About → Version update** and stage the newer ZIP. On the Pi, run the command below with the SHA-256 checksum from your trusted copy of that ZIP. The staged version and checksum are shown in Webconfig for comparison.
+Use a maintenance window with an empty queue.
+
+### Update from the desktop
+
+Copy the new ZIP to Downloads and repeat sections 3 and 4. Extract into **Home** again so the archive merges its `evs-cue` folder with the existing one. Allow matching application files to be replaced, keep the existing `data` folder, and launch the extracted `install.sh` from File Manager. Saved settings and the password stay in `data/`, and existing systemd password overrides stay in effect. Reload the kiosk once the installation finishes.
+
+### Apply a ZIP staged in Webconfig
+
+In Webconfig, open **About → Version update** and stage the newer ZIP. On the Pi, run the command below with the SHA-256 checksum from your trusted copy of that ZIP. The staged version and checksum are shown in Webconfig for comparison.
 
 ```bash
 cd "$HOME/evs-cue"
 python3 update_package.py TRUSTED_SHA256
 ```
 
-The local installer applies the update and restarts both services. For a direct installation or a device that cannot stage an update, use the ZIP workflow below.
-
- Copy the newer versioned ZIP to the Pi and run the same commands from section 4 with the new filename. Extract to the same directory and run `bash install.sh` again. Saved settings and the password stay in `data/`, and existing systemd password overrides stay in effect. Reload the kiosk once the installation finishes.
+The local installer applies the update and restarts both services.
 
 If you need to roll back, use the previously verified ZIP and restore its matching data backup. Run the installer and repeat acceptance testing.
 

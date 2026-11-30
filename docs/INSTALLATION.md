@@ -13,17 +13,35 @@ Guiden gäller **v0.1-rc.8** på Raspberry Pi OS Desktop (64-bit). Den här vers
 - USB-ansluten Elgato Stream Deck med fysiska bildknappar. Standardmodellen med 15 knappar rekommenderas. Exakt modellkompatibilitet måste testas.
 - Trådbundet Ethernet och DHCP-reservation eller statisk IP enligt nätverksplan.
 
-## 2. Förbered Raspberry Pi
+## 2. Förbered Raspberry Pi-skrivbordet
 
-Installera Raspberry Pi OS Desktop (64-bit) med Raspberry Pi Imager och skapa en vanlig skrivbordsanvändare. Anslut Ethernet, HDMI och Stream Deck. Installationen behöver internetåtkomst för att hämta beroenden. Om kommandot `unzip` saknas, kör `sudo apt update && sudo apt install unzip`.
+I Raspberry Pi Imager väljer du Pi-modellen, **Raspberry Pi OS (64-bit)** med skrivbord och Pi-enhetens microSD-kort eller SSD. Om skrivbordsversionen redan är installerad kan du gå vidare. Starta Pi-enheten och logga in på skrivbordet med kontot som ska köra EVS Cue. Anslut HDMI, Stream Deck och nätverk via Ethernet eller Wi-Fi. Installationen hämtar beroenden över internet.
 
-## 3. Kopiera ZIP-filen
+## 3. Kopiera och packa upp ZIP-filen i filhanteraren
 
-Kopiera `evs-cue-v0.1-rc.8.zip` till Pi-enheten, exempelvis till katalogen **Downloads** med ett USB-minne. Pi-enheten behöver varken Git eller GitHub-inloggning.
+1. Kopiera `evs-cue-v0.1-rc.8.zip` till ett USB-minne på din dator. Anslut USB-minnet till Pi-enheten.
+2. Öppna **Filhanteraren** i Pi-enhetens aktivitetsfält. Välj USB-minnet i sidopanelen, högerklicka på ZIP-filen och välj **Kopiera**. Öppna **Hämtningar** (**Downloads**) och välj **Klistra in**.
+3. Dubbelklicka på ZIP-filen i **Hämtningar** för att öppna den i arkivhanteraren. Välj **Packa upp** (**Extract**), välj din **hemmapp** som mål och packa upp alla filer. Om du får valet att skapa en extra mapp med ZIP-filens namn, låt det vara avmarkerat. Arkivet innehåller redan mappen `evs-cue`.
+4. Öppna **Hem → evs-cue** i filhanteraren. Kontrollera att `install.sh`, `kiosk.sh` och `setup-kiosk.sh` ligger direkt i den mappen. Behåll mappen där så att autostarten fortsätter att fungera.
 
-## 4. Installera EVS Cue
+Pi-enheten behöver varken Git eller GitHub-inloggning för att installera från ZIP-filen.
 
-Öppna Terminal som vanlig skrivbordsanvändare. Om ZIP-filen finns i Downloads, kör:
+## 4. Starta installationen från skrivbordet
+
+1. Dubbelklicka på `install.sh` i **Hem → evs-cue** och välj **Kör i terminal** (**Execute in Terminal**). Installationsscriptet öppnar ett eget fönster där du svarar på frågorna.
+2. Välj och bekräfta Webconfig-lösenordet för `admin`. Om Pi-enheten ber om ditt skrivbordslösenord för att godkänna installationen, ange det lösenordet. Tecknen visas inte när du skriver lösenord.
+3. Svara **y** och tryck på **Enter** om Pi-enheten ska starta direkt i HDMI-kiosken. Det aktiverar automatisk inloggning och stänger av skärmsläckning. Välj annars **Nej**.
+4. När installationen är klar öppnar du Chromium på Pi-enheten och går till `http://localhost:8080/config`. Logga in som `admin` med lösenordet du nyss valde. Öppna **About** och kontrollera att versionen stämmer överens med paketets version.
+5. Om du aktiverade kiosken väljer du **Starta om** i skrivbordets strömmeny. Kontrollera att HDMI visas i helskärm och att Stream Deck öppnar **Setup**. Där visas också Pi-enhetens IP-adress. Om Stream Deck redan var ansluten vid installationen och saknas, koppla ur och in USB-kabeln.
+
+Installationen ställer in Chromium vid behov, Python-miljön, USB-åtkomsten för Stream Deck och de två EVS Cue-tjänsterna. Den ger även skrivbordskontot behörighet att använda Stream Deck-enhetens två strömkommandon.
+
+Om en textredigerare öppnas när du dubbelklickar, stäng den. Högerklicka på `install.sh` i filhanteraren, öppna **Egenskaper → Behörigheter** och kontrollera att ägaren får köra filen. Om körbara filer startas direkt på din version av filhanteraren, stäng av det valet under **Redigera → Inställningar** så att du kan välja **Kör i terminal**.
+
+<details>
+<summary>Alternativ med terminalkommandon</summary>
+
+Om ZIP-filen ligger i Downloads kan du köra:
 
 ```bash
 unzip -o "$HOME/Downloads/evs-cue-v0.1-rc.8.zip" -d "$HOME"
@@ -31,16 +49,7 @@ cd "$HOME/evs-cue"
 bash install.sh
 ```
 
-Vid första installationen väljer och bekräftar du lösenordet för `admin` i Webconfig. Vid uppdatering behålls befintligt lösenord. Installationen lägger till Chromium vid behov, skapar Python-miljön, ställer in USB-behörigheter och startar båda EVS Cue-tjänsterna. Den lägger även till en sudoers-regel för `systemctl reboot` och `systemctl poweroff`, som den fysiska Stream Deck använder.
-
-Välj om Pi-enheten ska starta direkt i HDMI-kiosken. Installationen visar Webconfig-adresserna när programmet svarar. Koppla ur och in USB-kabeln om Stream Deck redan var ansluten. Starta om vid behov för att tillämpa nya USB-gruppbehörigheter.
-
-Verifiera installationen:
-
-```bash
-systemctl status evs-cue evs-streamdeck --no-pager
-curl -fsS http://127.0.0.1:8080/api/state
-```
+</details>
 
 ## 5. Webconfig och monitor
 
@@ -72,14 +81,9 @@ Setup visar NEP-logotypen och Pi-enhetens IPv4-adress. Tryck på **Quit Chromium
 
 ## 6. HDMI i kioskläge
 
-Om du hoppade över kioskinställningen vid installationen, öppna Terminal på Pi-enhetens skrivbord och kör:
+Om du hoppade över kioskinställningen vid installationen öppnar du **Hem → evs-cue** i filhanteraren. Dubbelklicka på `setup-kiosk.sh` och välj **Kör i terminal**. Scriptet aktiverar automatisk inloggning, stänger av skärmsläckning och ställer in Chromium att visa HDMI-monitorn i helskärm. Starta om från skrivbordets strömmeny och kontrollera att monitorn öppnas utan manuell inloggning.
 
-```bash
-cd "$HOME/evs-cue"
-bash setup-kiosk.sh
-```
-
-Scriptet aktiverar automatisk skrivbordsinloggning, stänger av skärmsläckning och ställer in Chromium så att HDMI-monitorn öppnas i helskärm. Använd ett separat kioskkonto om den lokala policyn kräver det. Starta om när du är redo och kontrollera att monitorn öppnas utan manuell inloggning. Kör `bash kiosk.sh` för att öppna kiosken igen från skrivbordet. Efter uppdatering behöver kiosken öppnas på nytt för att Stream Deck-knappen ska fungera.
+För att öppna kiosken direkt i den aktuella skrivbordssessionen dubbelklickar du på `kiosk.sh` i samma mapp och väljer **Kör i terminal**. Du återgår till skrivbordet med **Quit Chromium** på Stream Deck-sidan **Setup**. Efter en uppdatering behöver kiosken öppnas på nytt för att den knappen ska fungera.
 
 ## 7. Acceptanstest före produktion
 
@@ -117,16 +121,22 @@ Om Stream Deck inte hittas: kontrollera USB-kabel, ström, udev-regler och grupp
 
 Säkerhetskopiera `$HOME/evs-cue/data/` före varje uppdatering. Katalogen innehåller sparade färger, Setup-knappens placering, uppladdad logotyp och lösenordsfilen som installationen skapar. Förvara säkerhetskopian skyddat.
 
-Uppdatera under ett servicefönster med tom kö. Öppna **About → Version update** i Webconfig och förbered den nyare ZIP-filen. Kör sedan följande kommando på Pi-enheten. Byt ut `TRUSTED_SHA256` mot kontrollsumman från din betrodda kopia av ZIP-filen. Webconfig visar den uppladdade versionen och kontrollsumman så att du kan jämföra dem.
+Uppdatera under ett servicefönster med tom kö.
+
+### Uppdatera från skrivbordet
+
+Kopiera den nya ZIP-filen till **Hämtningar** och upprepa avsnitt 3 och 4. Packa upp i **Hem** igen så att arkivets `evs-cue`-mapp slås ihop med den befintliga. Låt programfiler med samma namn ersättas, behåll mappen `data` och öppna den uppackade `install.sh` från filhanteraren. Sparade inställningar och lösenord finns kvar i `data/`. Eventuella lösenordsinställningar i systemd gäller fortfarande. Ladda om kiosksidan efter installationen.
+
+### Installera en ZIP som förberetts i Webconfig
+
+Öppna **About → Version update** i Webconfig och förbered den nyare ZIP-filen. Kör sedan följande kommando på Pi-enheten. Byt ut `TRUSTED_SHA256` mot kontrollsumman från din betrodda kopia av ZIP-filen. Webconfig visar den uppladdade versionen och kontrollsumman så att du kan jämföra dem.
 
 ```bash
 cd "$HOME/evs-cue"
 python3 update_package.py TRUSTED_SHA256
 ```
 
-Det lokala installationsscriptet verkställer uppdateringen och startar om båda tjänsterna. Du kan också använda ZIP-installationen direkt enligt nedan.
-
- Kopiera den nyare ZIP-filen till Pi-enheten och använd kommandona i avsnitt 4 med det nya filnamnet. Packa upp till samma katalog och kör `bash install.sh` igen. Sparade inställningar och lösenord finns kvar i `data/`. Eventuella lösenordsinställningar i systemd gäller fortfarande. Ladda om kiosksidan efter installationen.
+Det lokala installationsscriptet verkställer uppdateringen och startar om båda tjänsterna.
 
 Vid återställning, använd den senast verifierade ZIP-filen och återställ den matchande säkerhetskopian. Kör installationsscriptet och upprepa acceptanstestet.
 
