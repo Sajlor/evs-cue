@@ -1,0 +1,248 @@
+# EVS Cue for macOS – Project To-Do List
+
+**Senast uppdaterad:** 2026-12-20  
+**Projektstatus:** Planering  
+**Mål:** Fristående macOS-applikation för professionell liveproduktion.  
+**Första planerade release:** v1.0 macOS  
+**Föreslagen grafisk profil:** NEP
+
+Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppföljning. Beslutade krav är inte detsamma som genomförd implementation. Förslag behöver bekräftas innan de betraktas som bindande.
+
+## Bekräftade krav
+
+- macOS-versionen ska inte ha Reboot eller Shutdown av hårdvara: inga knappar, Webconfig-funktioner eller API-anrop, inte heller i Remote Mode. Inga administratörsrättigheter för strömhantering.
+- Raspberry Pi-versionens befintliga funktionalitet ska vara oförändrad.
+- Restart Cue Engine via Setup och Stream Deck; tre sekunders knapptryckning på Stream Deck. Endast motorn startas om, inte appen eller datorn. Konfigurationen bevaras, FIFO-kön töms och Cue Monitor och Stream Deck återansluts. Visa RESTARTING följt av READY.
+- Watchdog & Automatic Recovery: återstarta motorn vid krasch, återanslut gränssnitt och Stream Deck, logga händelsen. Begränsa antalet försök för att undvika restart-loopar; tre misslyckade försök och ENGINE FAULT är föreslaget beteende.
+
+## Statusförklaring
+
+- **Beslutat:** bekräftat krav (inte implementerat).
+- **Förslag:** föreslaget teknikval eller krav som ännu inte uttryckligen bekräftats.
+- **Pågår:** arbete pågår.
+- **Ej påbörjat:** implementation eller verifiering återstår.
+- **Fysisk test:** kräver fysisk utrustning; ännu inte verifierat.
+- **Klart:** genomfört och verifierat.
+
+## 01 – Projektdefinition
+
+| ID | Uppgift | Prioritet | Status |
+|---|---|---|---|
+| 01.01 | Fastställa övergripande kravspecifikation | Hög | Pågår |
+| 01.02 | SwiftUI med gemensam Python-backend | Hög | Förslag |
+| 01.03 | Behålla gemensamt GitHub-repository | Hög | Förslag |
+| 01.04 | Använda NEP:s grafiska profil | Hög | Förslag |
+| 01.05 | Apple Silicon som initial plattform | Hög | Förslag |
+| 01.06 | macOS 14 som föreslagen lägsta version | Medel | Förslag |
+| 01.07 | Fristående drift utan Raspberry Pi | Hög | Förslag |
+| 01.08 | Ingen Reboot/Shutdown av hårdvara | Hög | Beslutat |
+| 01.09 | Restart Cue Engine | Hög | Beslutat |
+| 01.10 | Watchdog & Automatic Recovery | Hög | Beslutat |
+
+## 02 – Development Environment
+
+| ID | Uppgift | Prioritet | Status |
+|---|---|---|---|
+| 02.01 | Förbereda Xcode-miljö | Hög | Ej påbörjat |
+| 02.02 | Skapa macOS development branch | Hög | Ej påbörjat |
+| 02.03 | Skapa SwiftUI-projekt | Hög | Ej påbörjat |
+| 02.04 | Anpassa repositorystruktur | Hög | Ej påbörjat |
+| 02.05 | Separera plattformsspecifik och gemensam kod | Hög | Ej påbörjat |
+| 02.06 | Inventera Python-beroenden | Hög | Ej påbörjat |
+| 02.07 | Konfigurera automatiserade tester | Medel | Ej påbörjat |
+| 02.08 | Förbereda GitHub Actions för macOS | Medel | Ej påbörjat |
+| 02.09 | Integrera vårt gemensamma Apple Development Framework | Medel | Ej påbörjat |
+
+## 03 – Cue Engine & Backend
+
+| ID | Uppgift | Prioritet | Status |
+|---|---|---|---|
+| 03.01 | Anpassa befintlig Python-backend | Hög | Ej påbörjat |
+| 03.02 | Implementera FIFO Cue Engine | Hög | Ej påbörjat |
+| 03.03 | Bibehålla kompatibilitet med befintligt API (undantag: strömfunktioner) | Hög | Ej påbörjat |
+| 03.04 | Implementera lokal webbserver | Hög | Ej påbörjat |
+| 03.05 | Anpassa Webconfig | Hög | Ej påbörjat |
+| 03.06 | Paketera Python utan externa installationskrav | Hög | Ej påbörjat |
+| 03.07 | Implementera konfigurationslagring | Hög | Ej påbörjat |
+| 03.08 | Import/export av Raspberry Pi-konfigurationer | Medel | Ej påbörjat |
+| 03.09 | Konfigurerbar nätverksport | Medel | Ej påbörjat |
+| 03.10 | Hantering av portkonflikter | Medel | Ej påbörjat |
+| 03.11 | Säker hantering av lösenord | Hög | Ej påbörjat |
+| 03.12 | Säkerställa full funktionalitet offline | Hög | Ej påbörjat |
+| 03.13 | Avlägsna hårdvarurelaterade strömfunktioner, inklusive API-anrop | Hög | Ej påbörjat |
+
+## 04 – Graphical User Interface
+
+| ID | Uppgift | Prioritet | Status |
+|---|---|---|---|
+| 04.01 | Implementera NEP Design System | Hög | Ej påbörjat |
+| 04.02 | Skapa macOS-appikon | Medel | Ej påbörjat |
+| 04.03 | Main Dashboard | Hög | Ej påbörjat |
+| 04.04 | Current Cue Display | Hög | Ej påbörjat |
+| 04.05 | Upcoming Cue Queue | Hög | Ej påbörjat |
+| 04.06 | NEXT & CLEAR Controls | Hög | Ej påbörjat |
+| 04.07 | Virtuell Stream Deck | Medel | Ej påbörjat |
+| 04.08 | Settings Window | Hög | Ej påbörjat |
+| 04.09 | System Status Panel | Hög | Ej påbörjat |
+| 04.10 | About & Version Information | Medel | Ej påbörjat |
+| 04.11 | macOS Menu Bar Integration | Medel | Ej påbörjat |
+| 04.12 | Tangentbordsgenvägar | Medel | Ej påbörjat |
+| 04.13 | Log Viewer | Medel | Ej påbörjat |
+| 04.14 | Dark Mode | Medel | Ej påbörjat |
+
+## 05 – Cue Monitor & Video Output
+
+| ID | Uppgift | Prioritet | Status |
+|---|---|---|---|
+| 05.01 | Native Cue Monitor-fönster | Hög | Ej påbörjat |
+| 05.02 | Kantlöst fullskärmsläge | Hög | Ej påbörjat |
+| 05.03 | Val av extern bildskärm | Hög | Ej påbörjat |
+| 05.04 | Automatisk detektering av bildskärmar | Hög | Ej påbörjat |
+| 05.05 | Stöd för olika upplösningar | Hög | Ej påbörjat |
+| 05.06 | Stöd för flera Cue Monitors (förslag) | Medel | Ej påbörjat |
+| 05.07 | Återställning av vald bildskärm vid programstart | Medel | Ej påbörjat |
+| 05.08 | Förhindra viloläge under aktiv produktion | Hög | Ej påbörjat |
+| 05.09 | Hantera frånkopplad bildskärm | Hög | Ej påbörjat |
+| 05.10 | Testa HDMI-output | Hög | Fysisk test |
+| 05.11 | Testa USB-C/DisplayPort-output | Hög | Fysisk test |
+| 05.12 | Mäta latens från knapptryckning till bild | Hög | Fysisk test |
+
+## 06 – Stream Deck Integration
+
+| ID | Uppgift | Prioritet | Status |
+|---|---|---|---|
+| 06.01 | Verifiera USB/HID-kompatibilitet på macOS | Kritisk | Fysisk test |
+| 06.02 | Anpassa befintlig Stream Deck Worker | Hög | Ej påbörjat |
+| 06.03 | Automatisk detektering av Stream Deck | Hög | Ej påbörjat |
+| 06.04 | Stream Deck Mini | Hög | Fysisk test |
+| 06.05 | Stream Deck Standard | Hög | Fysisk test |
+| 06.06 | Stream Deck XL | Hög | Fysisk test |
+| 06.07 | Konfigurerbara knapplayouter | Hög | Ej påbörjat |
+| 06.08 | Återanvända befintlig knappgrafik | Hög | Ej påbörjat |
+| 06.09 | Setup Page | Hög | Ej påbörjat |
+| 06.10 | Cue Page | Hög | Ej påbörjat |
+| 06.11 | Restart Cue Engine-knapp | Hög | Ej påbörjat |
+| 06.12 | Tre sekunders nedräkning vid omstart | Hög | Ej påbörjat |
+| 06.13 | Automatisk återanslutning vid USB-avbrott | Hög | Ej påbörjat |
+| 06.14 | Hantera konflikt med Elgatos egen mjukvara | Kritisk | Fysisk test |
+| 06.15 | Ta bort Reboot/Shutdown-knappar | Hög | Ej påbörjat |
+| 06.16 | Stöd för flera anslutna Stream Decks (förslag) | Låg | Ej påbörjat |
+
+## 07 – Watchdog & System Reliability
+
+| ID | Uppgift | Prioritet | Status |
+|---|---|---|---|
+| 07.01 | Implementera övervakning av Cue Engine | Kritisk | Ej påbörjat |
+| 07.02 | Automatisk återstart vid krasch | Kritisk | Ej påbörjat |
+| 07.03 | Manuell Restart Cue Engine från Setup och Stream Deck | Hög | Ej påbörjat |
+| 07.04 | Behålla konfiguration vid omstart | Hög | Ej påbörjat |
+| 07.05 | Nollställa FIFO-kön vid omstart | Hög | Ej påbörjat |
+| 07.06 | Återansluta Stream Deck automatiskt | Hög | Ej påbörjat |
+| 07.07 | Återansluta Cue Monitor automatiskt | Hög | Ej påbörjat |
+| 07.08 | Statusindikering RESTARTING | Hög | Ej påbörjat |
+| 07.09 | Statusindikering READY | Hög | Ej påbörjat |
+| 07.10 | Statusindikering ENGINE FAULT | Hög | Ej påbörjat |
+| 07.11 | Begränsa automatiska återstartsförsök (föreslaget max tre misslyckade) | Hög | Ej påbörjat |
+| 07.12 | Logga krascher och återstarter | Hög | Ej påbörjat |
+| 07.13 | Förhindra oändliga restart-loopar | Kritisk | Ej påbörjat |
+| 07.14 | Automatisk programstart vid inloggning | Medel | Ej påbörjat |
+| 07.15 | Säker avstängning av applikationen | Hög | Ej påbörjat |
+| 07.16 | Definiera säker bildstatus vid motorfel | Kritisk | Ej påbörjat |
+
+## 08 – Remote Mode
+
+| ID | Uppgift | Prioritet | Status |
+|---|---|---|---|
+| 08.01 | Standalone/Remote Mode-väljare | Medel | Ej påbörjat |
+| 08.02 | Ansluta till Raspberry Pi-baserad EVS Cue | Medel | Ej påbörjat |
+| 08.03 | Ansluta till annan macOS-baserad EVS Cue | Medel | Ej påbörjat |
+| 08.04 | Remote Queue Control | Medel | Ej påbörjat |
+| 08.05 | Remote Cue Monitor | Medel | Ej påbörjat |
+| 08.06 | Automatisk återanslutning vid nätverksavbrott | Medel | Ej påbörjat |
+| 08.07 | Connection Status | Medel | Ej påbörjat |
+| 08.08 | Bonjour Network Discovery (förslag) | Låg | Ej påbörjat |
+| 08.09 | Blockera fjärrstyrning av hårdvarans strömfunktioner | Hög | Ej påbörjat |
+
+## 09 – Installation & Distribution
+
+| ID | Uppgift | Prioritet | Status |
+|---|---|---|---|
+| 09.01 | Bygga fristående .app | Hög | Ej påbörjat |
+| 09.02 | Skapa DMG-installationspaket | Hög | Ej påbörjat |
+| 09.03 | Apple Developer-certifikat | Hög | Ej påbörjat |
+| 09.04 | Code Signing | Hög | Ej påbörjat |
+| 09.05 | Apple Notarization | Hög | Ej påbörjat |
+| 09.06 | GitHub Releases | Hög | Ej påbörjat |
+| 09.07 | Inbyggd versionskontroll | Medel | Ej påbörjat |
+| 09.08 | Automatisk uppdateringsfunktion (förslag) | Medel | Ej påbörjat |
+| 09.09 | Förhindra automatiska uppdateringar under produktion | Hög | Ej påbörjat |
+| 09.10 | Backup och återställning av konfiguration | Medel | Ej påbörjat |
+
+## 10 – Testing & Quality Assurance
+
+| ID | Uppgift | Prioritet | Status |
+|---|---|---|---|
+| 10.01 | Unit Tests | Hög | Ej påbörjat |
+| 10.02 | API Compatibility Tests | Hög | Ej påbörjat |
+| 10.03 | Raspberry Pi Regression Tests | Hög | Ej påbörjat |
+| 10.04 | Apple Silicon Compatibility Tests | Hög | Fysisk test |
+| 10.05 | Stream Deck Hardware Tests | Kritisk | Fysisk test |
+| 10.06 | Multi-monitor Tests | Hög | Fysisk test |
+| 10.07 | Network Interruption Tests | Hög | Fysisk test |
+| 10.08 | Engine Crash & Recovery Tests | Kritisk | Fysisk test |
+| 10.09 | CPU & Memory Performance Tests | Hög | Fysisk test |
+| 10.10 | 24 timmars kontinuerligt drifttest | Hög | Fysisk test |
+| 10.11 | 72 timmars kontinuerligt drifttest | Hög | Fysisk test |
+| 10.12 | Verifiera installation på ren Mac | Hög | Fysisk test |
+| 10.13 | Verifiera att appen inte erbjuder hårdvarans strömfunktioner | Kritisk | Fysisk test |
+| 10.14 | Test i verklig broadcastproduktion | Kritisk | Fysisk test |
+
+## 11 – Documentation
+
+| ID | Uppgift | Prioritet | Status |
+|---|---|---|---|
+| 11.01 | Uppdatera GitHub README | Hög | Ej påbörjat |
+| 11.02 | Installation Guide – English | Hög | Ej påbörjat |
+| 11.03 | Installation Guide – Swedish | Medel | Ej påbörjat |
+| 11.04 | Operator Quick Guide | Hög | Ej påbörjat |
+| 11.05 | Technical Documentation | Hög | Ej påbörjat |
+| 11.06 | API Documentation | Medel | Ej påbörjat |
+| 11.07 | Troubleshooting Guide | Hög | Ej påbörjat |
+| 11.08 | Release Notes | Hög | Ej påbörjat |
+| 11.09 | Production Acceptance Checklist | Hög | Ej påbörjat |
+
+## Development Roadmap
+
+| Milestone | Leverans | Uppskattad arbetsinsats |
+|---|---|---:|
+| M1 – Proof of Concept | Python-backend och Stream Deck på Mac | 4–8 h |
+| M2 – Core Application | Fungerande SwiftUI-applikation | 8–12 h |
+| M3 – Production Features | Cue Monitor, bildskärmar och inställningar | 6–10 h |
+| M4 – Reliability | Watchdog, recovery och loggning | 4–8 h |
+| M5 – Remote Mode | Nätverksbaserad fjärrstyrning | 4–8 h |
+| M6 – Beta Release | Installation och DMG | 4–8 h |
+| M7 – Production Release | Verifiering och dokumentation | 8–12 h |
+| | **Totalt** | **38–66 h** |
+
+Preliminär uppskattning. Fysiska långtidstester tillkommer.
+
+## Project Progress
+
+| Status | Antal |
+|---|---:|
+| Totalt | 132 |
+| Pågår | 1 |
+| Förslag | 6 |
+| Beslutat | 3 |
+| Ej påbörjat | 103 |
+| Fysisk test | 19 |
+| Klart | 0 |
+
+## Nästa steg
+
+1. M1: inventera källkod och beroenden, verifiera lokal Python-backend på macOS.
+2. Verifiera Stream Deck USB/HID på fysisk Mac, inklusive eventuell konflikt med Elgato Stream Deck Software.
+3. Fastställa teknikval och målplattform efter proof of concept.
+4. Följ upp roadmap löpande i Software Development Weekly.
+
+Stream Deck-integrationen är den största kända tekniska osäkerheten. Befintlig produktionskod ska inte ändras innan plattformsanpassningen är planerad och regressionstester finns.
