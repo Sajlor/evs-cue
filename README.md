@@ -12,7 +12,7 @@ FIFO colour cue display for broadcast operations on Raspberry Pi.
 
 For upgrades from the desktop, extract the new ZIP into the same **Home** folder and launch the installer again. Keep a backup of `data/` with your settings, uploaded logo, and password. The queue resets on service restart. To stage a published release from Webconfig, use **About → Version update**. A public release needs no GitHub token.
 
-[Installation guide in English](docs/INSTALLATION.en.md) · [Installationsguide på svenska](docs/INSTALLATION.md) · [Installationsanleitung auf Deutsch](docs/INSTALLATION.de.md)
+**Raspberry Pi installation guides** · [English](docs/RASPBERRY-PI-INSTALLATION.en.md) · [Svenska](docs/RASPBERRY-PI-INSTALLATION.md) · [Deutsch](docs/RASPBERRY-PI-INSTALLATION.de.md)
 
 ## HDMI kiosk
 

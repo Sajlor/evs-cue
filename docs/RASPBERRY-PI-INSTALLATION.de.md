@@ -1,6 +1,6 @@
-# EVS Cue – Installation und Betrieb
+# EVS Cue für Raspberry Pi – Installation und Betrieb
 
-[Svenska](INSTALLATION.md) · [English](INSTALLATION.en.md) · [Deutsch](INSTALLATION.de.md)
+[Svenska](RASPBERRY-PI-INSTALLATION.md) · [English](RASPBERRY-PI-INSTALLATION.en.md) · [Deutsch](RASPBERRY-PI-INSTALLATION.de.md)
 
 Diese Anleitung gilt für **v0.9** auf Raspberry Pi OS Desktop (64 Bit). Führen Sie vor dem ersten Produktionseinsatz die Tests in Abschnitt 7 auf dem vorgesehenen Gerät durch.
 
