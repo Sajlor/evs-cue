@@ -1,7 +1,7 @@
 # EVS Cue for macOS – Project To-Do List
 
 **Senast uppdaterad:** 2026-12-20  
-**Projektstatus:** Planering  
+**Projektstatus:** M1 pågår – [teknisk analys och testprotokoll](MACOS-M1.md)  
 **Mål:** Fristående macOS-applikation för professionell liveproduktion.  
 **Första planerade release:** v1.0 macOS  
 **Föreslagen grafisk profil:** NEP
@@ -44,11 +44,11 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 | ID | Uppgift | Prioritet | Status |
 |---|---|---|---|
 | 02.01 | Förbereda Xcode-miljö | Hög | Ej påbörjat |
-| 02.02 | Skapa macOS development branch | Hög | Ej påbörjat |
+| 02.02 | Skapa macOS development branch | Hög | Klart |
 | 02.03 | Skapa SwiftUI-projekt | Hög | Ej påbörjat |
 | 02.04 | Anpassa repositorystruktur | Hög | Ej påbörjat |
 | 02.05 | Separera plattformsspecifik och gemensam kod | Hög | Ej påbörjat |
-| 02.06 | Inventera Python-beroenden | Hög | Ej påbörjat |
+| 02.06 | Inventera Python-beroenden | Hög | Klart |
 | 02.07 | Konfigurera automatiserade tester | Medel | Ej påbörjat |
 | 02.08 | Förbereda GitHub Actions för macOS | Medel | Ej påbörjat |
 | 02.09 | Integrera vårt gemensamma Apple Development Framework | Medel | Ej påbörjat |
@@ -57,7 +57,7 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 
 | ID | Uppgift | Prioritet | Status |
 |---|---|---|---|
-| 03.01 | Anpassa befintlig Python-backend | Hög | Ej påbörjat |
+| 03.01 | Anpassa befintlig Python-backend | Hög | Pågår |
 | 03.02 | Implementera FIFO Cue Engine | Hög | Ej påbörjat |
 | 03.03 | Bibehålla kompatibilitet med befintligt API (undantag: strömfunktioner) | Hög | Ej påbörjat |
 | 03.04 | Implementera lokal webbserver | Hög | Ej påbörjat |
@@ -112,7 +112,7 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 | ID | Uppgift | Prioritet | Status |
 |---|---|---|---|
 | 06.01 | Verifiera USB/HID-kompatibilitet på macOS | Kritisk | Fysisk test |
-| 06.02 | Anpassa befintlig Stream Deck Worker | Hög | Ej påbörjat |
+| 06.02 | Anpassa befintlig Stream Deck Worker | Hög | Pågår |
 | 06.03 | Automatisk detektering av Stream Deck | Hög | Ej påbörjat |
 | 06.04 | Stream Deck Mini | Hög | Fysisk test |
 | 06.05 | Stream Deck Standard | Hög | Fysisk test |
@@ -205,7 +205,7 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 | 11.02 | Installation Guide – English | Hög | Ej påbörjat |
 | 11.03 | Installation Guide – Swedish | Medel | Ej påbörjat |
 | 11.04 | Operator Quick Guide | Hög | Ej påbörjat |
-| 11.05 | Technical Documentation | Hög | Ej påbörjat |
+| 11.05 | Technical Documentation | Hög | Pågår |
 | 11.06 | API Documentation | Medel | Ej påbörjat |
 | 11.07 | Troubleshooting Guide | Hög | Ej påbörjat |
 | 11.08 | Release Notes | Hög | Ej påbörjat |
@@ -231,16 +231,16 @@ Preliminär uppskattning. Fysiska långtidstester tillkommer.
 | Status | Antal |
 |---|---:|
 | Totalt | 132 |
-| Pågår | 1 |
+| Pågår | 4 |
 | Förslag | 6 |
 | Beslutat | 3 |
-| Ej påbörjat | 103 |
+| Ej påbörjat | 98 |
 | Fysisk test | 19 |
-| Klart | 0 |
+| Klart | 2 |
 
 ## Nästa steg
 
-1. M1: inventera källkod och beroenden, verifiera lokal Python-backend på macOS.
+1. M1: testa lokal backend och separat Deck-adapter. HIDAPI laddas, inga enheter hittades.
 2. Verifiera Stream Deck USB/HID på fysisk Mac, inklusive eventuell konflikt med Elgato Stream Deck Software.
 3. Fastställa teknikval och målplattform efter proof of concept.
 4. Följ upp roadmap löpande i Software Development Weekly.
