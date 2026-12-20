@@ -1,6 +1,6 @@
-# EVS Cue installation guide
+# EVS Cue installation guide for Raspberry Pi
 
-[Svenska](INSTALLATION.md) · [English](INSTALLATION.en.md) · [Deutsch](INSTALLATION.de.md)
+[Svenska](RASPBERRY-PI-INSTALLATION.md) · [English](RASPBERRY-PI-INSTALLATION.en.md) · [Deutsch](RASPBERRY-PI-INSTALLATION.de.md)
 
 This guide covers **v0.9** on Raspberry Pi OS Desktop (64-bit). Run the acceptance checklist on the target hardware before production use.
 
