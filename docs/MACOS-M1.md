@@ -22,3 +22,21 @@ Use requirements.txt unchanged. Apple Silicon trial on macOS 27.2.1, Python 3.12
 ## Exit criteria
 
 Exercise real loopback HTTP and simulated key input, then confirm physical Mini, Standard and XL rendering, press order, unplug/replug and contention. Compare the original suite with baseline and run on Pi before merging. A simulated deck cannot establish USB compatibility.
+
+## Developer trial – 2026-12-20
+
+From the repository root with Python 3.12 and a matching native HIDAPI library (for example via Homebrew), use a separate environment.
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests
+python -m unittest macos.test_poc
+python -m macos.poc probe
+python -m macos.poc server
+```
+
+Open http://127.0.0.1:8080/monitor. In a second terminal activate the same environment, close Elgato software and run `python -m macos.poc deck` with exactly one supported device attached. Press Cue, two colours, NEXT, then CLEAR. Check the first cue disappears before the queue empties. Setup returns to the single Cue key. Stop both processes with Ctrl-C. Relaunch the worker after disconnect. Stop if port 8080 is occupied. No Webconfig, automatic recovery, packaging or engine restart controls in this trial. Use Pillow 12.3.0 as tested for sized default fonts and streamdeck 0.10.0 for the image helpers.
+
+**Results on arm64:** 24 existing tests passed and the separate M1 integration test passed with real Waitress HTTP, simulated press/release callbacks and native image encoding for Mini, Original and XL. The test checks queue order and rejects hardware power actions. Socket tests required permission to bind locally. A workspace build of HIDAPI 0.15.0 loaded via DYLD_FALLBACK_LIBRARY_PATH enabled enumeration, which reported zero devices. No hardware writes or physical Pi checks were performed. Physical Deck tests and Pi regression remain open.
