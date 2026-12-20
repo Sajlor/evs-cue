@@ -1,6 +1,6 @@
 # EVS Cue – installationsguide
 
-[Svenska](INSTALLATION.md) · [English](INSTALLATION.en.md)
+[Svenska](INSTALLATION.md) · [English](INSTALLATION.en.md) · [Deutsch](INSTALLATION.de.md)
 
 Guiden gäller **v0.9** på Raspberry Pi OS Desktop (64-bit). Genomför acceptanstestet på den aktuella hårdvaran före produktionsdrift.
 
