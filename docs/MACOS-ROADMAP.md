@@ -47,9 +47,9 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 | 02.02 | Skapa macOS development branch | Hög | Klart |
 | 02.03 | Skapa SwiftUI-projekt | Hög | Ej påbörjat |
 | 02.04 | Anpassa repositorystruktur | Hög | Ej påbörjat |
-| 02.05 | Separera plattformsspecifik och gemensam kod | Hög | Ej påbörjat |
+| 02.05 | Separera plattformsspecifik och gemensam kod | Hög | Pågår |
 | 02.06 | Inventera Python-beroenden | Hög | Klart |
-| 02.07 | Konfigurera automatiserade tester | Medel | Ej påbörjat |
+| 02.07 | Konfigurera automatiserade tester | Medel | Pågår |
 | 02.08 | Förbereda GitHub Actions för macOS | Medel | Ej påbörjat |
 | 02.09 | Integrera vårt gemensamma Apple Development Framework | Medel | Ej påbörjat |
 
@@ -59,8 +59,8 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 |---|---|---|---|
 | 03.01 | Anpassa befintlig Python-backend | Hög | Pågår |
 | 03.02 | Implementera FIFO Cue Engine | Hög | Ej påbörjat |
-| 03.03 | Bibehålla kompatibilitet med befintligt API (undantag: strömfunktioner) | Hög | Ej påbörjat |
-| 03.04 | Implementera lokal webbserver | Hög | Ej påbörjat |
+| 03.03 | Bibehålla kompatibilitet med befintligt API (undantag: strömfunktioner) | Hög | Pågår |
+| 03.04 | Implementera lokal webbserver | Hög | Pågår |
 | 03.05 | Anpassa Webconfig | Hög | Ej påbörjat |
 | 03.06 | Paketera Python utan externa installationskrav | Hög | Ej påbörjat |
 | 03.07 | Implementera konfigurationslagring | Hög | Ej påbörjat |
@@ -69,7 +69,7 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 | 03.10 | Hantering av portkonflikter | Medel | Ej påbörjat |
 | 03.11 | Säker hantering av lösenord | Hög | Ej påbörjat |
 | 03.12 | Säkerställa full funktionalitet offline | Hög | Ej påbörjat |
-| 03.13 | Avlägsna hårdvarurelaterade strömfunktioner, inklusive API-anrop | Hög | Ej påbörjat |
+| 03.13 | Avlägsna hårdvarurelaterade strömfunktioner, inklusive API-anrop | Hög | Pågår |
 
 ## 04 – Graphical User Interface
 
@@ -119,13 +119,13 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 | 06.06 | Stream Deck XL | Hög | Fysisk test |
 | 06.07 | Konfigurerbara knapplayouter | Hög | Ej påbörjat |
 | 06.08 | Återanvända befintlig knappgrafik | Hög | Ej påbörjat |
-| 06.09 | Setup Page | Hög | Ej påbörjat |
-| 06.10 | Cue Page | Hög | Ej påbörjat |
+| 06.09 | Setup Page | Hög | Pågår |
+| 06.10 | Cue Page | Hög | Pågår |
 | 06.11 | Restart Cue Engine-knapp | Hög | Ej påbörjat |
 | 06.12 | Tre sekunders nedräkning vid omstart | Hög | Ej påbörjat |
 | 06.13 | Automatisk återanslutning vid USB-avbrott | Hög | Ej påbörjat |
 | 06.14 | Hantera konflikt med Elgatos egen mjukvara | Kritisk | Fysisk test |
-| 06.15 | Ta bort Reboot/Shutdown-knappar | Hög | Ej påbörjat |
+| 06.15 | Ta bort Reboot/Shutdown-knappar | Hög | Pågår |
 | 06.16 | Stöd för flera anslutna Stream Decks (förslag) | Låg | Ej påbörjat |
 
 ## 07 – Watchdog & System Reliability
@@ -183,8 +183,8 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 | ID | Uppgift | Prioritet | Status |
 |---|---|---|---|
 | 10.01 | Unit Tests | Hög | Ej påbörjat |
-| 10.02 | API Compatibility Tests | Hög | Ej påbörjat |
-| 10.03 | Raspberry Pi Regression Tests | Hög | Ej påbörjat |
+| 10.02 | API Compatibility Tests | Hög | Pågår |
+| 10.03 | Raspberry Pi Regression Tests | Hög | Pågår |
 | 10.04 | Apple Silicon Compatibility Tests | Hög | Fysisk test |
 | 10.05 | Stream Deck Hardware Tests | Kritisk | Fysisk test |
 | 10.06 | Multi-monitor Tests | Hög | Fysisk test |
@@ -231,16 +231,16 @@ Preliminär uppskattning. Fysiska långtidstester tillkommer.
 | Status | Antal |
 |---|---:|
 | Totalt | 132 |
-| Pågår | 4 |
+| Pågår | 14 |
 | Förslag | 6 |
 | Beslutat | 3 |
-| Ej påbörjat | 98 |
+| Ej påbörjat | 88 |
 | Fysisk test | 19 |
 | Klart | 2 |
 
 ## Nästa steg
 
-1. M1: testa lokal backend och separat Deck-adapter. HIDAPI laddas, inga enheter hittades.
+1. M1: lokal HTTP och simulerade knapptryckningar godkända på Apple Silicon. Testa nu fysisk utrustning och kör regression på Pi.
 2. Verifiera Stream Deck USB/HID på fysisk Mac, inklusive eventuell konflikt med Elgato Stream Deck Software.
 3. Fastställa teknikval och målplattform efter proof of concept.
 4. Följ upp roadmap löpande i Software Development Weekly.
