@@ -1,7 +1,7 @@
 # EVS Cue for macOS – Project To-Do List
 
 **Senast uppdaterad:** 2026-12-26<br>
-**Projektstatus:** v1.0-beta.1 byggd för internt test (M6). M2–M5 har öppna punkter. [SwiftUI och bygginstruktioner](MACOS-M2.md) · [M1](MACOS-M1.md)<br>
+**Projektstatus:** v1.0-beta.1 publicerad som förhandsversion för test (M6). M2–M5 har öppna punkter. [SwiftUI och bygginstruktioner](MACOS-M2.md) · [M1](MACOS-M1.md)<br>
 **Mål:** Fristående macOS-applikation för professionell liveproduktion.  
 **Första planerade release:** v1.0 macOS  
 **Föreslagen grafisk profil:** NEP
@@ -265,6 +265,8 @@ SwiftUI-panelen startade på Apple Silicon med en egen Python-process på en led
 08.08 – webbmonitorn följer vald nätverksport vid byte av privat IPv4-adress. Länk och QR-kod uppdateras. Vid avbrott väntar appen på samma gränssnitt. Bonjour-adress evs-cue.local och tjänsten EVS Cue via _http._tcp verifierade på Mac. Operatören bekräftade att Bonjour-länken öppnade monitorn på en andra enhet. 37 tester godkända inklusive simulerade adressbyten och avkodning av QR-koder. Fysiskt DHCP-byte återstår att prova.
 
 ## v1.0-beta.1 – internt test, Apple Silicon
+
+[GitHub Pre-release](https://github.com/Sajlor/evs-cue/releases/tag/v1.0-beta.1) publicerad. DMG och SHA-256-fil hämtade från GitHub och verifierade.
 
 [Installations- och testguide](MACOS-BETA.md) för macOS 14+ på Apple Silicon. DMG med SwiftUI, Python 3.12.16, HIDAPI 0.15.0 och övriga beroenden. 37 tester godkända. Diskavbild och kontrollsumma verifierade. En kopia från monterad DMG klarade signaturkontroll och motortest med isolerad hemkatalog. XL identifierades. Kön nollställdes vid omstart och inställningarna sparades.
 
