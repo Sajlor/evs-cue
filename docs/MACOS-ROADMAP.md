@@ -116,7 +116,7 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 | 06.03 | Automatisk detektering av Stream Deck | Hög | Ej påbörjat |
 | 06.04 | Stream Deck Mini | Hög | Fysisk test |
 | 06.05 | Stream Deck Standard | Hög | Fysisk test |
-| 06.06 | Stream Deck XL | Hög | Fysisk test |
+| 06.06 | Stream Deck XL | Hög | Klart |
 | 06.07 | Konfigurerbara knapplayouter | Hög | Ej påbörjat |
 | 06.08 | Återanvända befintlig knappgrafik | Hög | Ej påbörjat |
 | 06.09 | Setup Page | Hög | Pågår |
@@ -235,16 +235,20 @@ Preliminär uppskattning. Fysiska långtidstester tillkommer.
 | Förslag | 6 |
 | Beslutat | 3 |
 | Ej påbörjat | 88 |
-| Fysisk test | 19 |
-| Klart | 2 |
+| Fysisk test | 18 |
+| Klart | 3 |
 
 ## Test 2026-12-25
 
-06.01, 06.06, 06.14 – macOS och DeviceManager hittade ett Stream Deck XL med 32 knappar. HID-öppning misslyckades även utanför sandlådan med Elgatos app igång. När Elgatos app hade avslutats öppnades samma XL via HID och firmware 1.01.000 lästes. Anslutningen stängdes utan ändringar av knapparna. Knapptryckningar och bildutmatning återstår.
+06.01, 06.06, 06.14 – macOS och DeviceManager hittade ett Stream Deck XL med 32 knappar. HID-öppning misslyckades även utanför sandlådan med Elgatos app igång. När Elgatos app hade avslutats öppnades samma XL via HID och firmware 1.01.000 lästes. Anslutningen stängdes utan ändringar av knapparna. 
+
+## Test 2026-12-26
+
+06.06 – XL godkänd i M1 med Elgatos app avslutad. Alla sex tryck och släpp registrerades i en isolerad kö. Cue → RED → GREEN → NEXT lämnade GREEN kvar. CLEAR tömde kön och Setup återställde startsidan. Operatören bekräftade grafiken och räknaren 0 → 1 → 2 → 1 → 0.
 
 ## Nästa steg
 
-1. M1: lokal HTTP och simulerade knapptryckningar godkända på Apple Silicon. Testa knapptryckningar, bildvisning och återanslutning på XL samt kör regression på Pi.
+1. M1: lokal HTTP och simulerade knapptryckningar godkända på Apple Silicon. Testa återanslutning på XL, Mini och Standard samt kör regression på Pi.
 2. Verifiera Stream Deck USB/HID på fysisk Mac, inklusive eventuell konflikt med Elgato Stream Deck Software.
 3. Fastställa teknikval och målplattform efter proof of concept.
 4. Följ upp roadmap löpande i Software Development Weekly.
