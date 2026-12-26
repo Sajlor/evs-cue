@@ -1,7 +1,7 @@
 # EVS Cue for macOS – Project To-Do List
 
 **Senast uppdaterad:** 2026-12-26<br>
-**Projektstatus:** M2 pågår – [SwiftUI och bygginstruktioner](MACOS-M2.md) · [M1](MACOS-M1.md)<br>
+**Projektstatus:** v1.0-beta.1 förbereds (M6). M2–M5 har öppna punkter. [SwiftUI och bygginstruktioner](MACOS-M2.md) · [M1](MACOS-M1.md)<br>
 **Mål:** Fristående macOS-applikation för professionell liveproduktion.  
 **Första planerade release:** v1.0 macOS  
 **Föreslagen grafisk profil:** NEP
@@ -62,7 +62,7 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 | 03.03 | Bibehålla kompatibilitet med befintligt API (undantag: strömfunktioner) | Hög | Pågår |
 | 03.04 | Implementera lokal webbserver | Hög | Klart |
 | 03.05 | Anpassa Webconfig | Hög | Ej påbörjat |
-| 03.06 | Paketera Python utan externa installationskrav | Hög | Ej påbörjat |
+| 03.06 | Paketera Python utan externa installationskrav | Hög | Pågår |
 | 03.07 | Implementera konfigurationslagring | Hög | Pågår |
 | 03.08 | Import/export av Raspberry Pi-konfigurationer | Medel | Ej påbörjat |
 | 03.09 | Konfigurerbar nätverksport | Medel | Ej påbörjat |
@@ -76,7 +76,7 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 | ID | Uppgift | Prioritet | Status |
 |---|---|---|---|
 | 04.01 | Implementera NEP Design System | Hög | Pågår |
-| 04.02 | Skapa macOS-appikon | Medel | Ej påbörjat |
+| 04.02 | Skapa macOS-appikon | Medel | Pågår |
 | 04.03 | Main Dashboard | Hög | Klart |
 | 04.04 | Current Cue Display | Hög | Klart |
 | 04.05 | Upcoming Cue Queue | Hög | Klart |
@@ -84,7 +84,7 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 | 04.07 | Virtuell Stream Deck | Medel | Ej påbörjat |
 | 04.08 | Settings Window | Hög | Klart |
 | 04.09 | System Status Panel | Hög | Pågår |
-| 04.10 | About & Version Information | Medel | Ej påbörjat |
+| 04.10 | About & Version Information | Medel | Pågår |
 | 04.11 | macOS Menu Bar Integration | Medel | Ej påbörjat |
 | 04.12 | Tangentbordsgenvägar | Medel | Pågår |
 | 04.13 | Log Viewer | Medel | Ej påbörjat |
@@ -167,10 +167,10 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 
 | ID | Uppgift | Prioritet | Status |
 |---|---|---|---|
-| 09.01 | Bygga fristående .app | Hög | Ej påbörjat |
-| 09.02 | Skapa DMG-installationspaket | Hög | Ej påbörjat |
+| 09.01 | Bygga fristående .app | Hög | Pågår |
+| 09.02 | Skapa DMG-installationspaket | Hög | Pågår |
 | 09.03 | Apple Developer-certifikat | Hög | Ej påbörjat |
-| 09.04 | Code Signing | Hög | Ej påbörjat |
+| 09.04 | Code Signing | Hög | Pågår |
 | 09.05 | Apple Notarization | Hög | Ej påbörjat |
 | 09.06 | GitHub Releases | Hög | Ej påbörjat |
 | 09.07 | Inbyggd versionskontroll | Medel | Ej påbörjat |
@@ -231,10 +231,10 @@ Preliminär uppskattning. Fysiska långtidstester tillkommer.
 | Status | Antal |
 |---|---:|
 | Totalt | 132 |
-| Pågår | 21 |
+| Pågår | 27 |
 | Förslag | 6 |
 | Beslutat | 3 |
-| Ej påbörjat | 61 |
+| Ej påbörjat | 55 |
 | Fysisk test | 18 |
 | Klart | 23 |
 
@@ -263,6 +263,10 @@ SwiftUI-panelen startade på Apple Silicon med en egen Python-process på en led
 04.08, 08.05 – Web sharing i Configuration styr samma webbmonitor som huvudfönstret. På, av och på igen verifierat med bibehållet nätverksval och samma länk. Ändringen gäller direkt.
 
 08.08 – webbmonitorn följer vald nätverksport vid byte av privat IPv4-adress. Länk och QR-kod uppdateras. Vid avbrott väntar appen på samma gränssnitt. Bonjour-adress evs-cue.local och tjänsten EVS Cue via _http._tcp verifierade på Mac. Operatören bekräftade att Bonjour-länken öppnade monitorn på en andra enhet. 37 tester godkända inklusive simulerade adressbyten och avkodning av QR-koder. Fysiskt DHCP-byte återstår att prova.
+
+## v1.0-beta.1 – internt test, Apple Silicon
+
+Paketering av Python, bibliotek och HIDAPI i en fristående app och DMG. Lokal ad hoc-signering för test. Developer ID, notarisering och installation på en annan Mac återstår. Ingen produktionsrelease.
 
 ## Nästa steg
 
