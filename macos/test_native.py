@@ -152,3 +152,33 @@ class NativeTest(unittest.TestCase):
         self.assertFalse(state()["logo"])
         self.assertEqual(name(" ").status_code, 200)
         self.assertEqual(state()["monitor_title"], "EVS Cue")
+
+    def test_native_config(self):
+        from deck_layout import cue_keys
+        endpoint = self.url + "config"
+        self.assertEqual(self.client.post(endpoint, json={}, timeout=2).status_code, 403)
+        self.client.headers["X-EVS-Session"] = self.token
+        self.client.auth = ("admin", self.token)
+
+        def state():
+            return self.client.get(self.url + "state", timeout=2).json()
+
+        original = state()["buttons"][0]
+        self.client.post(self.url + "action", json={"action": "add", "index": 0}, timeout=2).raise_for_status()
+        config = {
+            "buttons": [{"color": "#12ab34", "name": "REPLAY"}],
+            "setup_keys": {"32": 0}, "next_keys": {"32": 8}, "clear_keys": {"32": 9},
+            "colour_layouts": {str(n): [None, 0] + [None] * (n - 2) for n in (6, 15, 32)}
+        }
+        self.client.post(endpoint, json=config, timeout=2).raise_for_status()
+        saved = state()
+        self.assertEqual(saved["queue"], [original])
+        for key in config:
+            self.assertEqual(saved[key], config[key])
+        keys = cue_keys(32, saved["setup_keys"], saved["buttons"], 1,
+                        saved["next_keys"], saved["clear_keys"], saved["colour_layouts"])
+        self.assertEqual(keys[1], (0, "REPLAY", "#12ab34"))
+        self.assertEqual([keys[k][0] for k in (0, 8, 9)], ["setup", "next", "clear"])
+        config["clear_keys"]["32"] = 8
+        self.assertEqual(self.client.post(endpoint, json=config, timeout=2).status_code, 400)
+        self.assertEqual(state()["clear_keys"], {"32": 9})

@@ -134,7 +134,8 @@ struct Dashboard: View {
     @ObservedObject var model: Console
     @State private var restart = false
     private var queue: [Cue] { model.snapshot?.queue ?? [] }
-    @State private var branding = false
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismissWindow) private var dismissWindow
     @State private var monitorOnly = false
     private let navy = Color(red: 21/255, green: 27/255, blue: 59/255)
     private let line = Color(red: 52/255, green: 64/255, blue: 103/255)
@@ -189,7 +190,7 @@ struct Dashboard: View {
         .foregroundStyle(Color(red: 244/255, green: 246/255, blue: 1))
         .background(Color(red: 14/255, green: 19/255, blue: 41/255))
         .preferredColorScheme(.dark)
-        .sheet(isPresented: $branding) { Branding(model: model) }
+        .onDisappear { dismissWindow(id: "configuration") }
         .alert("Restart Cue Engine?", isPresented: $restart) {
             Button("Cancel", role: .cancel) {}
             Button("Restart", role: .destructive) { model.restart() }
@@ -236,7 +237,7 @@ struct Dashboard: View {
                 Button { model.toggleXL() } label: { Label(model.xl, systemImage: "square.grid.3x3.fill") }
                     .disabled(model.status != "READY" || model.xl == "Connecting…")
                     .help(model.xl == "XL connected" ? "Disconnect XL" : "Connect Stream Deck XL")
-                Button { branding = true } label: { Label("Name & logo", systemImage: "photo") }
+                Button { openWindow(id: "configuration") } label: { Label("Configuration", systemImage: "slider.horizontal.3") }
                     .disabled(model.snapshot == nil).keyboardShortcut(",", modifiers: .command)
                 Menu {
                     Button("Restart Cue Engine…") { restart = true }

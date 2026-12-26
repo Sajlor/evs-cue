@@ -82,7 +82,7 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 | 04.05 | Upcoming Cue Queue | Hög | Klart |
 | 04.06 | NEXT & CLEAR Controls | Hög | Klart |
 | 04.07 | Virtuell Stream Deck | Medel | Ej påbörjat |
-| 04.08 | Settings Window | Hög | Pågår |
+| 04.08 | Settings Window | Hög | Klart |
 | 04.09 | System Status Panel | Hög | Pågår |
 | 04.10 | About & Version Information | Medel | Ej påbörjat |
 | 04.11 | macOS Menu Bar Integration | Medel | Ej påbörjat |
@@ -117,7 +117,7 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 | 06.04 | Stream Deck Mini | Hög | Fysisk test |
 | 06.05 | Stream Deck Standard | Hög | Fysisk test |
 | 06.06 | Stream Deck XL | Hög | Klart |
-| 06.07 | Konfigurerbara knapplayouter | Hög | Ej påbörjat |
+| 06.07 | Konfigurerbara knapplayouter | Hög | Pågår |
 | 06.08 | Återanvända befintlig knappgrafik | Hög | Ej påbörjat |
 | 06.09 | Setup Page | Hög | Pågår |
 | 06.10 | Cue Page | Hög | Klart |
@@ -234,9 +234,9 @@ Preliminär uppskattning. Fysiska långtidstester tillkommer.
 | Pågår | 22 |
 | Förslag | 6 |
 | Beslutat | 3 |
-| Ej påbörjat | 66 |
+| Ej påbörjat | 65 |
 | Fysisk test | 18 |
-| Klart | 17 |
+| Klart | 18 |
 
 ## Test 2026-12-25
 
@@ -254,8 +254,10 @@ SwiftUI-panelen startade på Apple Silicon med en egen Python-process på en led
 
 03.07, 04.01, 04.08, 05.01 – NEP-logotyp, klocka, totalt antal och de sju första färgraderna i en lista enligt Pi. Monitorläge i samma fönster. Åtta köposter och NEXT verifierade i SwiftUI. Namn och logotyp kan ändras och återställas. 28 tester godkända inklusive PNG, JPEG och namn via API. Separat monitorfönster återstår.
 
+04.08, 06.07 – separat NEP-fönster för färger, namn, ordning, modellvisa layouter och placering av Setup, NEXT och CLEAR. Namn och logotyp nås i samma fönster. Förhandsvisning med XL ansluten kontrollerad. 29 Python- och 3 Swift-tester godkända. Ny sparad layout på fysisk XL återstår att verifiera.
+
 ## Nästa steg
 
-1. M2 – komplettera inställningar och felhantering samt verifiera XL efter motoromstart.
+1. M2 – verifiera sparad XL-layout och funktion efter motoromstart.
 2. USB-återanslutning är uppskjuten. Mini, Standard och fysisk Pi-regression återstår från M1.
 3. Följ upp Elgato-konflikten och val av målplattform. Följ upp roadmap i Software Development Weekly.

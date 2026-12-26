@@ -19,7 +19,7 @@ def main():
         route = (environ["REQUEST_METHOD"], environ["PATH_INFO"])
         if route not in {
             ("GET", "/api/state"), ("POST", "/api/action"),
-            ("POST", "/api/monitor-title"), ("GET", "/logo.png"),
+            ("POST", "/api/config"), ("POST", "/api/monitor-title"), ("GET", "/logo.png"),
             ("POST", "/api/logo"), ("DELETE", "/api/logo"),
         }:
             return Response(status=404)(environ, start_response)

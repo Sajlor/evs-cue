@@ -32,6 +32,7 @@ class Trial(unittest.TestCase):
                 self.assertFalse(thread.is_alive())
                 server.task_dispatcher.shutdown()
                 server.close()
+                server.asyncore.close_all(map=server._map)
 
     def exercise(self, client):
         def state():

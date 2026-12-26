@@ -21,13 +21,24 @@ Open macos/Package.swift in Xcode to edit or compile the Swift target. Use the b
 2. Select RED, GREEN and BLUE. The current cue should be RED, followed by GREEN and BLUE in the same list. The total includes the current cue.
 3. Press Return or click NEXT. GREEN becomes current. CLEAR immediately empties the queue.
 4. Add YELLOW. In the gear menu, choose Restart Cue Engine and confirm. The window stays open. The new engine should show READY with an empty queue.
-5. Closing the window quits the app. Queue contents are volatile. The Mac data directory is ~/Library/Application Support/EVS Cue. The engine reads existing compatible settings on startup. Additional layout settings are pending.
+5. Closing the window quits the app. Queue contents are volatile. The Mac data directory is ~/Library/Application Support/EVS Cue. The engine reads existing compatible settings on startup.
 
 ## NEP monitor and branding
 
 The first seven cues appear in one list with the current cue at the top. Queue includes all entries. Select **Monitor only** or press Shift-Command-M to hide the operator strip. **Show controls** restores it. The XL remains active in both views.
 
-Open **Name & logo** with Command-comma. Save up to 50 characters or save a blank name to restore EVS Cue. **Choose logo** immediately uploads a PNG or JPEG using the Pi image limits (4 megapixels, 4 MiB request including form data). **Restore NEP** removes the custom image. These settings persist locally as config.json and logo.png and do not modify any Pi.
+Open **Configuration** with Command-comma and choose **Name & logo**. Save up to 50 characters or save a blank name to restore EVS Cue. **Choose logo** immediately uploads a PNG or JPEG using the Pi image limits (4 megapixels, 4 MiB request including form data). **Restore NEP** removes the custom image. These settings persist locally as config.json and logo.png and do not modify any Pi.
+
+## Configuration
+
+Open **Configuration** from the operator strip or press Command-comma. The monitor remains available while you edit. The preview starts on XL. Selecting Mini, Standard / MK.2 or XL edits that model’s key positions independently. The colour list and names are shared. Physical operation in M2 currently supports the XL.
+
+- Click a common colour to add it, or drag a swatch onto a numbered key. **Add button** creates a grey cue. Use the colour well to choose any RGB colour. Keep between 1 and 30 cues.
+- Type a name of up to 40 characters. A blank name uses the preset name or the hex colour. **Clear names** restores all defaults.
+- The number beside each colour is its key on the selected model. A dash means unassigned. Arrows change dashboard order. Previously placed keys retain their assignments.
+- Drag an assigned colour or **Move** onto a key, or click **Move** and choose a destination. Occupied colours swap. Right-click a colour key to unassign it without deleting the cue. The trash button removes the cue across all layouts.
+- Choose **Assign Setup**, **Assign NEXT** or **Assign CLEAR**, then select a colour or empty key. A displaced colour moves to the old control position. Control keys cannot overlap.
+- **Save configuration** (Command-S) writes all model layouts together. The dashboard and connected XL read the updated state. Existing queued cues retain their names and colours. **Revert** discards the draft. Name and logo controls save separately.
 
 ## Connect the Stream Deck XL
 
@@ -39,7 +50,7 @@ Swift passes the active engine port and credential to a separate XL process over
 
 ## Process and failure behaviour
 
-Swift launches macos.native with a dedicated stdin pipe. Waitress selects an available IPv4 loopback port and sends it and a random per-process credential to Swift over stdout. The allowlist covers GET /api/state, POST /api/action, POST /api/monitor-title, GET /logo.png and POST or DELETE /api/logo. All require the session header. Writes also use the existing Flask Basic authentication. The Pi worker bypass is disabled. EOF on stdin tells the child to exit.
+Swift launches macos.native with a dedicated stdin pipe. Waitress selects an available IPv4 loopback port and sends it and a random per-process credential to Swift over stdout. The allowlist covers GET /api/state, POST /api/action, POST /api/config, POST /api/monitor-title, GET /logo.png and POST or DELETE /api/logo. All require the session header. Writes also use the existing Flask Basic authentication. The Pi worker bypass is disabled. EOF on stdin tells the child to exit.
 
 The console sends commands in order and refreshes state after each write. An uncertain command is never replayed. Check the displayed queue before continuing after an error. On transport failure the dashboard hides stale cues and offers manual recovery. If startup fails, check runtime.txt in the bundle and rebuild with the environment above.
 
@@ -48,6 +59,7 @@ The console sends commands in order and refreshes state after each write. An unc
 ```sh
 .venv/bin/python3 -m unittest discover -s tests
 .venv/bin/python3 -m unittest macos.test_poc macos.test_native
+swift test --package-path macos
 ```
 
-On 2026-12-26 all 28 tests passed on Mac. The native window also passed operator checks 1–4. The M1 Deck process uses a separate endpoint and cannot operate this queue. The integrated M2 XL passed the mixed dashboard and physical key check above, with CLEAR issued from SwiftUI. Automatic crash recovery, external monitor output and standalone Python packaging remain open. USB reconnection testing is deferred. No hardware power controls are available.
+On 2026-12-26 all 32 tests (29 Python and 3 Swift) passed on Mac. The native window also passed operator checks 1–4. The M1 Deck process uses a separate endpoint and cannot operate this queue. The integrated M2 XL passed the mixed dashboard and physical key check above, with CLEAR issued from SwiftUI. Automatic crash recovery, external monitor output and standalone Python packaging remain open. USB reconnection testing is deferred. No hardware power controls are available.

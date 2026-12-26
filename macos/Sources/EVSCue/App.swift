@@ -17,5 +17,8 @@ struct EVSCueApp: App {
                     console.engine.stop()
                 }
         }.defaultSize(width: 900, height: 610)
+        Window("EVS Cue Configuration", id: "configuration") {
+            ConfigurationView(model: console)
+        }.defaultSize(width: 1050, height: 680)
     }
 }

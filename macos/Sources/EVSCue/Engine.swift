@@ -1,13 +1,17 @@
 import Foundation
 
 struct Cue: Codable, Equatable {
-    let name: String
-    let color: String
+    var name: String
+    var color: String
 }
 
 struct Snapshot: Decodable {
     let buttons: [Cue]
     let queue: [Cue]
+    let setup_keys: [String: Int]
+    let next_keys: [String: Int]
+    let clear_keys: [String: Int]
+    let colour_layouts: [String: [Int?]]
     let monitor_title: String
     let logo_version: String?
 }
@@ -98,6 +102,11 @@ final class Engine {
     func send(_ command: Command) async throws {
         _ = try await request("action", method: "POST",
                               data: JSONSerialization.data(withJSONObject: command.body))
+    }
+
+    func configure(_ draft: DeckLayout) async throws {
+        _ = try await request("config", method: "POST",
+                              data: JSONEncoder().encode(draft.resolved))
     }
 
     func title(_ text: String) async throws {
