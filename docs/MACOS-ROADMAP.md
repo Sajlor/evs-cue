@@ -260,6 +260,8 @@ SwiftUI-panelen startade på Apple Silicon med en egen Python-process på en led
 
 08.05 – valbar skrivskyddad webbmonitor för iPad och dator. Länk och QR-kod i Mac-fönstret. Verifierat på vald nätverksadress i Mac-webbläsaren med RED, GREEN, NEXT och CLEAR. Operatören bekräftade att XL-tryckningar visades på en annan enhet i nätverket. Separat lyssnare utan skrivåtkomst. 35 tester godkända. Delningen stängs vid motoromstart.
 
+04.08, 08.05 – Web sharing i Configuration styr samma webbmonitor som huvudfönstret. På, av och på igen verifierat med bibehållet nätverksval och samma länk. Ändringen gäller direkt.
+
 ## Nästa steg
 
 1. M2 – implementera omstart från Stream Deck med tre sekunders nedräkning.

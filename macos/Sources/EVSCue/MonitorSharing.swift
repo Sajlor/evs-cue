@@ -33,18 +33,67 @@ struct MonitorSharing: View {
     @ObservedObject var model: Console
     @State private var show = false
     @State private var networks: [Interface] = []
-    @State private var address = ""
-    @State private var busy = false
-    @State private var error = ""
+    var configuration = false
     @State private var copied = false
 
+    private func refreshNetworks() {
+        networks = Interface.available()
+        if let host = model.webURL?.host {
+            model.sharingAddress = host
+        } else if !networks.contains(where: { $0.id == model.sharingAddress }) {
+            model.sharingAddress = networks.count == 1 ? networks[0].id : ""
+        }
+    }
+
     var body: some View {
+        if configuration {
+            HStack(spacing: 14) {
+                Toggle("Web sharing", isOn: Binding(
+                    get: { model.webURL != nil },
+                    set: { change($0 ? model.sharingAddress : nil) }
+                )).toggleStyle(.switch).tint(.blue).fixedSize()
+                    .disabled(model.webURL == nil && model.sharingAddress.isEmpty)
+                if let url = model.webURL {
+                    Link(url.absoluteString, destination: url).monospacedDigit()
+                    Button { copied = false; show = true } label: {
+                        Label("QR code", systemImage: "qrcode")
+                    }.popover(isPresented: $show) { options }
+                    Spacer()
+                    Text("View only").foregroundStyle(.mint)
+                } else {
+                    networkPicker.frame(width: 290)
+                    Button { refreshNetworks() } label: { Image(systemName: "arrow.clockwise") }
+                        .help("Refresh networks")
+                    Spacer()
+                    Text("View-only HTTP · Use a trusted network").foregroundStyle(.secondary)
+                }
+            }.font(.callout).padding(.horizontal, 22).padding(.top, 14)
+                .disabled(model.sharingBusy || model.status != "READY")
+                .onAppear { refreshNetworks() }
+                .onChange(of: model.webURL) { refreshNetworks() }
+            if !model.sharingError.isEmpty {
+                Text(model.sharingError).foregroundStyle(.orange).font(.callout)
+            }
+        } else {
+            monitorBar
+        }
+    }
+
+    private var networkPicker: some View {
+        Picker("Network", selection: $model.sharingAddress) {
+            Text(networks.isEmpty ? "No private network" : "Choose network").tag("")
+            ForEach(networks) { network in
+                Text("\(network.id)  ·  \(network.name)").tag(network.id)
+            }
+        }
+    }
+
+    private var monitorBar: some View {
         HStack(spacing: 12) {
             Button {
-                networks = Interface.available()
-                address = model.webURL?.host ?? networks.first?.id ?? ""
+                refreshNetworks()
                 copied = false
-                error = ""
+                model.sharingError = ""
                 show = true
             } label: {
                 Label("Web monitor", systemImage: model.webURL == nil ? "globe" : "qrcode")
@@ -84,16 +133,12 @@ struct MonitorSharing: View {
             } else if networks.isEmpty {
                 Text("Connect to a private Wi-Fi or Ethernet network, then reopen this menu.")
             } else {
-                Picker("Network", selection: $address) {
-                    ForEach(networks) { network in
-                        Text("\(network.id)  ·  \(network.name)").tag(network.id)
-                    }
-                }
+                networkPicker
                 Text("Anyone who can reach this address can view cues, title and logo over unencrypted HTTP. Use a trusted network. Controls stay private.")
-                Button("Start sharing") { change(address) }.buttonStyle(.borderedProminent)
+                Button("Start sharing") { change(model.sharingAddress) }.disabled(model.sharingAddress.isEmpty).buttonStyle(.borderedProminent)
             }
-            if !error.isEmpty { Text(error).foregroundStyle(.orange) }
-        }.disabled(busy).padding(20).frame(width: 354).fixedSize(horizontal: false, vertical: true)
+            if !model.sharingError.isEmpty { Text(model.sharingError).foregroundStyle(.orange) }
+        }.disabled(model.sharingBusy).padding(20).frame(width: 354).fixedSize(horizontal: false, vertical: true)
     }
 
     private func copy(_ url: URL) {
@@ -102,19 +147,21 @@ struct MonitorSharing: View {
     }
 
     private func change(_ host: String?) {
-        busy = true
+        guard !model.sharingBusy, host != "" else { return }
+        model.sharingBusy = true
+        model.sharingError = ""
         let engine = model.engine
         Task {
-            defer { busy = false }
+            defer { model.sharingBusy = false }
             do {
                 let url = try await engine.share(host)
                 guard model.engine === engine else { return }
                 model.webURL = url
                 copied = false
-                error = ""
+                model.sharingError = ""
                 show = false
             } catch {
-                self.error = "Unable to confirm sharing. Check the network or restart the engine to stop sharing."
+                model.sharingError = "Unable to confirm sharing. Check the network or restart the engine to stop sharing."
             }
         }
     }

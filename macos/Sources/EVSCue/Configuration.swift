@@ -24,13 +24,14 @@ struct ConfigurationView: View {
                     .font(.callout.weight(.medium)).foregroundStyle(.mint)
             }.padding(.horizontal, 22).frame(height: 74)
                 .background(Color(red: 21/255, green: 27/255, blue: 59/255))
+            MonitorSharing(model: model, configuration: true)
             if let state = model.snapshot {
                 Editor(model: model, state: state)
             } else {
                 Text(model.status).frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .frame(minWidth: 970, minHeight: 640)
+        .frame(minWidth: 970, minHeight: 680)
         .background(Color(red: 14/255, green: 19/255, blue: 41/255))
         .preferredColorScheme(.dark)
         .sheet(isPresented: $branding) { Branding(model: model) }

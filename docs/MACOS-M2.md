@@ -31,10 +31,10 @@ Open **Configuration** with Command-comma and choose **Name & logo**. Save up to
 
 ## View cues on an iPad or another computer
 
-1. On the Mac, select **Show controls** if necessary, then **Web monitor**. Choose the private IPv4 address on the same network as the other device. Select **Start sharing**.
+1. Open **Configuration**, select the network shared with the other device and turn **Web sharing** on. The switch takes effect immediately, independently of Save configuration. You can also use **Web monitor** in the cue window and choose **Start sharing**.
 2. Open the link shown in the cue window, or click **Web monitor** again and scan the QR code. The usual address is `http://MAC-IP:8080/monitor`. If that port is busy, use the actual port displayed in the window.
 3. Add a cue from the Mac or XL. The browser displays the first seven cues, total count, title, logo and the viewing device’s local clock. The browser checks the queue every 250 ms. On request failure it hides the cues and retries automatically.
-4. Choose **Web monitor → Stop sharing** to turn off access. Sharing starts off and stops on engine restart or app exit. Enable it again after restarting or changing networks.
+4. Turn **Web sharing** off in Configuration or choose **Web monitor → Stop sharing** to turn off access. Sharing starts off and stops on engine restart or app exit. Enable it again after restarting or changing networks.
 
 Use a trusted production network. Anyone who can reach the selected address can view the monitor without signing in. HTTP is unencrypted. The separate viewer serves only the monitor page, script, logos and display data. It has no queue actions or configuration endpoints. The link stays visible in monitor-only mode while sharing is active.
 

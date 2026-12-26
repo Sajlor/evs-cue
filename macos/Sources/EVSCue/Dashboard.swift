@@ -10,6 +10,9 @@ final class Console: ObservableObject {
     @Published var xl = "Connect XL"
     @Published var deckWarning = ""
     @Published var webURL: URL?
+    @Published var sharingBusy = false
+    @Published var sharingError = ""
+    @Published var sharingAddress = ""
     var engine = Engine()
     private var wantsXL = false
 
