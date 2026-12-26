@@ -117,7 +117,7 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 | 06.04 | Stream Deck Mini | Hög | Fysisk test |
 | 06.05 | Stream Deck Standard | Hög | Fysisk test |
 | 06.06 | Stream Deck XL | Hög | Klart |
-| 06.07 | Konfigurerbara knapplayouter | Hög | Pågår |
+| 06.07 | Konfigurerbara knapplayouter | Hög | Klart |
 | 06.08 | Återanvända befintlig knappgrafik | Hög | Ej påbörjat |
 | 06.09 | Setup Page | Hög | Pågår |
 | 06.10 | Cue Page | Hög | Klart |
@@ -231,12 +231,12 @@ Preliminär uppskattning. Fysiska långtidstester tillkommer.
 | Status | Antal |
 |---|---:|
 | Totalt | 132 |
-| Pågår | 22 |
+| Pågår | 21 |
 | Förslag | 6 |
 | Beslutat | 3 |
 | Ej påbörjat | 65 |
 | Fysisk test | 18 |
-| Klart | 18 |
+| Klart | 19 |
 
 ## Test 2026-12-25
 
@@ -254,10 +254,10 @@ SwiftUI-panelen startade på Apple Silicon med en egen Python-process på en led
 
 03.07, 04.01, 04.08, 05.01 – NEP-logotyp, klocka, totalt antal och de sju första färgraderna i en lista enligt Pi. Monitorläge i samma fönster. Åtta köposter och NEXT verifierade i SwiftUI. Namn och logotyp kan ändras och återställas. 28 tester godkända inklusive PNG, JPEG och namn via API. Separat monitorfönster återstår.
 
-04.08, 06.07 – separat NEP-fönster för färger, namn, ordning, modellvisa layouter och placering av Setup, NEXT och CLEAR. Namn och logotyp nås i samma fönster. Förhandsvisning med XL ansluten kontrollerad. 29 Python- och 3 Swift-tester godkända. Ny sparad layout på fysisk XL återstår att verifiera.
+04.08, 06.07 – separat NEP-fönster för färger, namn, ordning, modellvisa layouter och placering av Setup, NEXT och CLEAR. Namn och logotyp nås i samma fönster. Förhandsvisning med XL ansluten kontrollerad. 29 Python- och 3 Swift-tester godkända. Sparad XL-layout verifierad mot config.json och fysisk enhet. Tangenterna 1, 2, 3, 8, 9 och 11 gav BLUE, RED, CYAN, SILVER och GREEN i rätt ordning. Tangent 3 var tom och gav ingen cue. Endast standardnamn användes.
 
 ## Nästa steg
 
-1. M2 – verifiera sparad XL-layout och funktion efter motoromstart.
+1. M2 – verifiera egna namn och XL efter motoromstart.
 2. USB-återanslutning är uppskjuten. Mini, Standard och fysisk Pi-regression återstår från M1.
 3. Följ upp Elgato-konflikten och val av målplattform. Följ upp roadmap i Software Development Weekly.
