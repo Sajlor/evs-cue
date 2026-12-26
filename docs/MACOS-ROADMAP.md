@@ -1,7 +1,7 @@
 # EVS Cue for macOS – Project To-Do List
 
-**Senast uppdaterad:** 2026-12-20  
-**Projektstatus:** M1 pågår – [teknisk analys och testprotokoll](MACOS-M1.md)  
+**Senast uppdaterad:** 2026-12-26  
+**Projektstatus:** M2 pågår – [teknisk analys och testprotokoll](MACOS-M1.md)  
 **Mål:** Fristående macOS-applikation för professionell liveproduktion.  
 **Första planerade release:** v1.0 macOS  
 **Föreslagen grafisk profil:** NEP
@@ -45,8 +45,8 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 |---|---|---|---|
 | 02.01 | Förbereda Xcode-miljö | Hög | Ej påbörjat |
 | 02.02 | Skapa macOS development branch | Hög | Klart |
-| 02.03 | Skapa SwiftUI-projekt | Hög | Ej påbörjat |
-| 02.04 | Anpassa repositorystruktur | Hög | Ej påbörjat |
+| 02.03 | Skapa SwiftUI-projekt | Hög | Pågår |
+| 02.04 | Anpassa repositorystruktur | Hög | Pågår |
 | 02.05 | Separera plattformsspecifik och gemensam kod | Hög | Pågår |
 | 02.06 | Inventera Python-beroenden | Hög | Klart |
 | 02.07 | Konfigurera automatiserade tester | Medel | Pågår |
@@ -58,7 +58,7 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 | ID | Uppgift | Prioritet | Status |
 |---|---|---|---|
 | 03.01 | Anpassa befintlig Python-backend | Hög | Pågår |
-| 03.02 | Implementera FIFO Cue Engine | Hög | Ej påbörjat |
+| 03.02 | Implementera FIFO Cue Engine | Hög | Pågår |
 | 03.03 | Bibehålla kompatibilitet med befintligt API (undantag: strömfunktioner) | Hög | Pågår |
 | 03.04 | Implementera lokal webbserver | Hög | Pågår |
 | 03.05 | Anpassa Webconfig | Hög | Ej påbörjat |
@@ -77,13 +77,13 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 |---|---|---|---|
 | 04.01 | Implementera NEP Design System | Hög | Ej påbörjat |
 | 04.02 | Skapa macOS-appikon | Medel | Ej påbörjat |
-| 04.03 | Main Dashboard | Hög | Ej påbörjat |
-| 04.04 | Current Cue Display | Hög | Ej påbörjat |
-| 04.05 | Upcoming Cue Queue | Hög | Ej påbörjat |
-| 04.06 | NEXT & CLEAR Controls | Hög | Ej påbörjat |
+| 04.03 | Main Dashboard | Hög | Pågår |
+| 04.04 | Current Cue Display | Hög | Pågår |
+| 04.05 | Upcoming Cue Queue | Hög | Pågår |
+| 04.06 | NEXT & CLEAR Controls | Hög | Pågår |
 | 04.07 | Virtuell Stream Deck | Medel | Ej påbörjat |
 | 04.08 | Settings Window | Hög | Ej påbörjat |
-| 04.09 | System Status Panel | Hög | Ej påbörjat |
+| 04.09 | System Status Panel | Hög | Pågår |
 | 04.10 | About & Version Information | Medel | Ej påbörjat |
 | 04.11 | macOS Menu Bar Integration | Medel | Ej påbörjat |
 | 04.12 | Tangentbordsgenvägar | Medel | Ej påbörjat |
@@ -146,7 +146,7 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 | 07.12 | Logga krascher och återstarter | Hög | Ej påbörjat |
 | 07.13 | Förhindra oändliga restart-loopar | Kritisk | Ej påbörjat |
 | 07.14 | Automatisk programstart vid inloggning | Medel | Ej påbörjat |
-| 07.15 | Säker avstängning av applikationen | Hög | Ej påbörjat |
+| 07.15 | Säker avstängning av applikationen | Hög | Pågår |
 | 07.16 | Definiera säker bildstatus vid motorfel | Kritisk | Ej påbörjat |
 
 ## 08 – Remote Mode
@@ -231,10 +231,10 @@ Preliminär uppskattning. Fysiska långtidstester tillkommer.
 | Status | Antal |
 |---|---:|
 | Totalt | 132 |
-| Pågår | 14 |
+| Pågår | 23 |
 | Förslag | 6 |
 | Beslutat | 3 |
-| Ej påbörjat | 88 |
+| Ej påbörjat | 79 |
 | Fysisk test | 18 |
 | Klart | 3 |
 
@@ -248,9 +248,6 @@ Preliminär uppskattning. Fysiska långtidstester tillkommer.
 
 ## Nästa steg
 
-1. M1: lokal HTTP och simulerade knapptryckningar godkända på Apple Silicon. Testa återanslutning på XL, Mini och Standard samt kör regression på Pi.
-2. Verifiera Stream Deck USB/HID på fysisk Mac, inklusive eventuell konflikt med Elgato Stream Deck Software.
-3. Fastställa teknikval och målplattform efter proof of concept.
-4. Följ upp roadmap löpande i Software Development Weekly.
-
-Stream Deck-integrationen är den största kända tekniska osäkerheten. Befintlig produktionskod ska inte ändras innan plattformsanpassningen är planerad och regressionstester finns.
+1. M2 – bygg och verifiera SwiftUI-panelen med befintlig Python-motor, FIFO, NEXT och CLEAR.
+2. USB-återanslutning är uppskjuten. Mini, Standard och fysisk Pi-regression återstår från M1.
+3. Följ upp Elgato-konflikten och val av målplattform. Följ upp roadmap i Software Development Weekly.
