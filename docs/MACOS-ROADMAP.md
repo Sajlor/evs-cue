@@ -238,6 +238,10 @@ Preliminär uppskattning. Fysiska långtidstester tillkommer.
 | Fysisk test | 19 |
 | Klart | 2 |
 
+## Test 2026-12-25
+
+06.01, 06.06, 06.14 – macOS och DeviceManager hittade ett Stream Deck XL med 32 knappar. HID-öppning misslyckades även utanför sandlådan med Elgatos app igång. Upprepa med appen avslutad innan orsaken fastställs. Knapptryckningar och bildutmatning återstår.
+
 ## Nästa steg
 
 1. M1: lokal HTTP och simulerade knapptryckningar godkända på Apple Silicon. Testa nu fysisk utrustning och kör regression på Pi.
