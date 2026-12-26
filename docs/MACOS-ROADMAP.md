@@ -240,11 +240,11 @@ Preliminär uppskattning. Fysiska långtidstester tillkommer.
 
 ## Test 2026-12-25
 
-06.01, 06.06, 06.14 – macOS och DeviceManager hittade ett Stream Deck XL med 32 knappar. HID-öppning misslyckades även utanför sandlådan med Elgatos app igång. Upprepa med appen avslutad innan orsaken fastställs. Knapptryckningar och bildutmatning återstår.
+06.01, 06.06, 06.14 – macOS och DeviceManager hittade ett Stream Deck XL med 32 knappar. HID-öppning misslyckades även utanför sandlådan med Elgatos app igång. När Elgatos app hade avslutats öppnades samma XL via HID och firmware 1.01.000 lästes. Anslutningen stängdes utan ändringar av knapparna. Knapptryckningar och bildutmatning återstår.
 
 ## Nästa steg
 
-1. M1: lokal HTTP och simulerade knapptryckningar godkända på Apple Silicon. Testa nu fysisk utrustning och kör regression på Pi.
+1. M1: lokal HTTP och simulerade knapptryckningar godkända på Apple Silicon. Testa knapptryckningar, bildvisning och återanslutning på XL samt kör regression på Pi.
 2. Verifiera Stream Deck USB/HID på fysisk Mac, inklusive eventuell konflikt med Elgato Stream Deck Software.
 3. Fastställa teknikval och målplattform efter proof of concept.
 4. Följ upp roadmap löpande i Software Development Weekly.
