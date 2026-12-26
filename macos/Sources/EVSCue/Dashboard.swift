@@ -10,6 +10,12 @@ final class Console: ObservableObject {
     @Published var xl = "Connect XL"
     @Published var deckWarning = ""
     @Published var webURL: URL?
+    @Published var networks: [Interface] = []
+    @Published var sharingInterface: String?
+    @Published var bonjourURL: URL?
+    @Published var bonjourFailed = false
+    let bonjour = Bonjour()
+    var monitorBinding: ((String?) async throws -> URL?)?
     @Published var sharingBusy = false
     @Published var sharingError = ""
     @Published var sharingAddress = ""
@@ -56,7 +62,7 @@ final class Console: ObservableObject {
         notice = ""
         xl = "Connect XL"
         deckWarning = ""
-        webURL = nil
+        resetSharing()
         engine.stop()
         engine = Engine()
         Task { await run() }
@@ -102,7 +108,7 @@ final class Console: ObservableObject {
             }
         } catch {
             guard id == generation else { return }
-            webURL = nil
+            resetSharing()
             client.stop()
             snapshot = nil
             pending.removeAll()
@@ -190,7 +196,7 @@ struct Dashboard: View {
                     else { Button("Restart Engine") { model.restart() } }
                 }.padding(8).foregroundStyle(.orange)
             }
-            if model.webURL != nil || !monitorOnly {
+            if model.sharingInterface != nil || !monitorOnly || !model.sharingError.isEmpty {
                 MonitorSharing(model: model)
             }
             if !monitorOnly { controls }

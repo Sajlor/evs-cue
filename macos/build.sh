@@ -25,6 +25,7 @@ cat > "$out/Contents/Info.plist" <<'PLIST'
 <key>CFBundleShortVersionString</key><string>1.0.0</string>
 <key>CFBundleVersion</key><string>2</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>NSBonjourServices</key><array><string>_http._tcp</string></array>
 <key>NSLocalNetworkUsageDescription</key><string>Share the read-only cue monitor with devices on your production network.</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>

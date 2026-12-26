@@ -34,7 +34,15 @@ Open **Configuration** with Command-comma and choose **Name & logo**. Save up to
 1. Open **Configuration**, select the network shared with the other device and turn **Web sharing** on. The switch takes effect immediately, independently of Save configuration. You can also use **Web monitor** in the cue window and choose **Start sharing**.
 2. Open the link shown in the cue window, or click **Web monitor** again and scan the QR code. The usual address is `http://MAC-IP:8080/monitor`. If that port is busy, use the actual port displayed in the window.
 3. Add a cue from the Mac or XL. The browser displays the first seven cues, total count, title, logo and the viewing device’s local clock. The browser checks the queue every 250 ms. On request failure it hides the cues and retries automatically.
-4. Turn **Web sharing** off in Configuration or choose **Web monitor → Stop sharing** to turn off access. Sharing starts off and stops on engine restart or app exit. Enable it again after restarting or changing networks.
+4. Turn **Web sharing** off in Configuration or choose **Web monitor → Stop sharing** to turn off access. Sharing starts off and stops on engine restart or app exit. Enable it again after restarting.
+
+### Automatic address changes and Bonjour
+
+While sharing is enabled, the Mac checks its interfaces every second. If the selected interface changes private IPv4 address, EVS Cue rebinds the web listener and refreshes the numeric link and QR code. Losing that interface hides stale links and shows a waiting message. Sharing resumes on that same interface when it returns. To use a different interface, stop sharing and select it explicitly. Turn sharing off before moving the same adapter or Wi-Fi interface to an untrusted network.
+
+In **Web monitor** or **Configuration → QR code**, choose **IP address** or **Bonjour**. Copy link and the QR code use the selected form. A browser already opened by numeric IP must scan the new code after an address change. For viewers on the same multicast network, prefer `http://evs-cue.local:8080/monitor` when shown. Allow time for cached addresses to expire. If the port changes, reopen the link shown in the app.
+
+EVS Cue publishes an interface-scoped IPv4 alias and an EVS Cue HTTP service with the monitor path via DNS-SD. This does not rename the Mac. If the name is taken, Bonjour is unavailable, or multicast is filtered, use the numeric address. Bonjour discovery is for the read-only monitor only.
 
 Use a trusted production network. Anyone who can reach the selected address can view the monitor without signing in. HTTP is unencrypted. The separate viewer serves only the monitor page, script, logos and display data. It has no queue actions or configuration endpoints. The link stays visible in monitor-only mode while sharing is active.
 
@@ -73,4 +81,4 @@ The console sends commands in order and refreshes state after each write. An unc
 swift test --package-path macos
 ```
 
-On 2026-12-26 all 35 tests (32 Python and 3 Swift) passed on Mac. The native window also passed operator checks 1–4. The M1 Deck process uses a separate endpoint and cannot operate this queue. The integrated M2 XL passed the mixed dashboard and physical key check above, with CLEAR issued from SwiftUI. Automatic crash recovery, external monitor output and standalone Python packaging remain open. USB reconnection testing is deferred. No hardware power controls are available.
+On 2026-12-26 all 37 tests (32 Python and 5 Swift) passed on Mac. The native window also passed operator checks 1–4. The M1 Deck process uses a separate endpoint and cannot operate this queue. The integrated M2 XL passed the mixed dashboard and physical key check above, with CLEAR issued from SwiftUI. Automatic crash recovery, external monitor output and standalone Python packaging remain open. USB reconnection testing is deferred. No hardware power controls are available.

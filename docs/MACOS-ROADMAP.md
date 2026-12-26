@@ -160,7 +160,7 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 | 08.05 | Remote Cue Monitor | Medel | Klart |
 | 08.06 | Automatisk återanslutning vid nätverksavbrott | Medel | Ej påbörjat |
 | 08.07 | Connection Status | Medel | Ej påbörjat |
-| 08.08 | Bonjour Network Discovery (förslag) | Låg | Ej påbörjat |
+| 08.08 | Bonjour för webbmonitor (DNS-SD och .local) | Låg | Klart |
 | 08.09 | Blockera fjärrstyrning av hårdvarans strömfunktioner | Hög | Ej påbörjat |
 
 ## 09 – Installation & Distribution
@@ -234,9 +234,9 @@ Preliminär uppskattning. Fysiska långtidstester tillkommer.
 | Pågår | 21 |
 | Förslag | 6 |
 | Beslutat | 3 |
-| Ej påbörjat | 62 |
+| Ej påbörjat | 61 |
 | Fysisk test | 18 |
-| Klart | 22 |
+| Klart | 23 |
 
 ## Test 2026-12-25
 
@@ -261,6 +261,8 @@ SwiftUI-panelen startade på Apple Silicon med en egen Python-process på en led
 08.05 – valbar skrivskyddad webbmonitor för iPad och dator. Länk och QR-kod i Mac-fönstret. Verifierat på vald nätverksadress i Mac-webbläsaren med RED, GREEN, NEXT och CLEAR. Operatören bekräftade att XL-tryckningar visades på en annan enhet i nätverket. Separat lyssnare utan skrivåtkomst. 35 tester godkända. Delningen stängs vid motoromstart.
 
 04.08, 08.05 – Web sharing i Configuration styr samma webbmonitor som huvudfönstret. På, av och på igen verifierat med bibehållet nätverksval och samma länk. Ändringen gäller direkt.
+
+08.08 – webbmonitorn följer vald nätverksport vid byte av privat IPv4-adress. Länk och QR-kod uppdateras. Vid avbrott väntar appen på samma gränssnitt. Bonjour-adress evs-cue.local och tjänsten EVS Cue via _http._tcp verifierade på Mac. Operatören bekräftade att Bonjour-länken öppnade monitorn på en andra enhet. 37 tester godkända inklusive simulerade adressbyten och avkodning av QR-koder. Fysiskt DHCP-byte återstår att prova.
 
 ## Nästa steg
 

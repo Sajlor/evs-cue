@@ -13,7 +13,9 @@ struct EVSCueApp: App {
         Window("EVS Cue", id: "console") {
             Dashboard(model: console)
                 .task { await console.run() }
+                .task { await console.watchInterfaces() }
                 .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
+                    console.resetSharing()
                     console.engine.stop()
                 }
         }.defaultSize(width: 900, height: 610)
