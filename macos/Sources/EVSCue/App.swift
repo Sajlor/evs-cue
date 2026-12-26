@@ -19,6 +19,20 @@ struct EVSCueApp: App {
                     console.engine.stop()
                 }
         }.defaultSize(width: 900, height: 610)
+        #if STANDALONE
+        .commands {
+            CommandGroup(replacing: .appInfo) {
+                Button("About EVS Cue") {
+                    NSApplication.shared.orderFrontStandardAboutPanel(options: [
+                        .applicationName: "EVS Cue",
+                        .applicationVersion: "1.0-beta.1",
+                        .version: "1",
+                        .credits: NSAttributedString(string: "Apple Silicon • Internal test build")
+                    ])
+                }
+            }
+        }
+        #endif
         Window("EVS Cue Configuration", id: "configuration") {
             ConfigurationView(model: console)
         }.defaultSize(width: 1050, height: 680)

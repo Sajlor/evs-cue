@@ -1,7 +1,7 @@
 # EVS Cue for macOS – Project To-Do List
 
 **Senast uppdaterad:** 2026-12-26<br>
-**Projektstatus:** v1.0-beta.1 förbereds (M6). M2–M5 har öppna punkter. [SwiftUI och bygginstruktioner](MACOS-M2.md) · [M1](MACOS-M1.md)<br>
+**Projektstatus:** v1.0-beta.1 byggd för internt test (M6). M2–M5 har öppna punkter. [SwiftUI och bygginstruktioner](MACOS-M2.md) · [M1](MACOS-M1.md)<br>
 **Mål:** Fristående macOS-applikation för professionell liveproduktion.  
 **Första planerade release:** v1.0 macOS  
 **Föreslagen grafisk profil:** NEP
@@ -62,7 +62,7 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 | 03.03 | Bibehålla kompatibilitet med befintligt API (undantag: strömfunktioner) | Hög | Pågår |
 | 03.04 | Implementera lokal webbserver | Hög | Klart |
 | 03.05 | Anpassa Webconfig | Hög | Ej påbörjat |
-| 03.06 | Paketera Python utan externa installationskrav | Hög | Pågår |
+| 03.06 | Paketera Python utan externa installationskrav | Hög | Klart |
 | 03.07 | Implementera konfigurationslagring | Hög | Pågår |
 | 03.08 | Import/export av Raspberry Pi-konfigurationer | Medel | Ej påbörjat |
 | 03.09 | Konfigurerbar nätverksport | Medel | Ej påbörjat |
@@ -76,7 +76,7 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 | ID | Uppgift | Prioritet | Status |
 |---|---|---|---|
 | 04.01 | Implementera NEP Design System | Hög | Pågår |
-| 04.02 | Skapa macOS-appikon | Medel | Pågår |
+| 04.02 | Skapa macOS-appikon | Medel | Klart |
 | 04.03 | Main Dashboard | Hög | Klart |
 | 04.04 | Current Cue Display | Hög | Klart |
 | 04.05 | Upcoming Cue Queue | Hög | Klart |
@@ -84,7 +84,7 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 | 04.07 | Virtuell Stream Deck | Medel | Ej påbörjat |
 | 04.08 | Settings Window | Hög | Klart |
 | 04.09 | System Status Panel | Hög | Pågår |
-| 04.10 | About & Version Information | Medel | Pågår |
+| 04.10 | About & Version Information | Medel | Klart |
 | 04.11 | macOS Menu Bar Integration | Medel | Ej påbörjat |
 | 04.12 | Tangentbordsgenvägar | Medel | Pågår |
 | 04.13 | Log Viewer | Medel | Ej påbörjat |
@@ -167,8 +167,8 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 
 | ID | Uppgift | Prioritet | Status |
 |---|---|---|---|
-| 09.01 | Bygga fristående .app | Hög | Pågår |
-| 09.02 | Skapa DMG-installationspaket | Hög | Pågår |
+| 09.01 | Bygga fristående .app | Hög | Klart |
+| 09.02 | Skapa DMG-installationspaket | Hög | Klart |
 | 09.03 | Apple Developer-certifikat | Hög | Ej påbörjat |
 | 09.04 | Code Signing | Hög | Pågår |
 | 09.05 | Apple Notarization | Hög | Ej påbörjat |
@@ -231,12 +231,12 @@ Preliminär uppskattning. Fysiska långtidstester tillkommer.
 | Status | Antal |
 |---|---:|
 | Totalt | 132 |
-| Pågår | 27 |
+| Pågår | 22 |
 | Förslag | 6 |
 | Beslutat | 3 |
 | Ej påbörjat | 55 |
 | Fysisk test | 18 |
-| Klart | 23 |
+| Klart | 28 |
 
 ## Test 2026-12-25
 
@@ -266,10 +266,13 @@ SwiftUI-panelen startade på Apple Silicon med en egen Python-process på en led
 
 ## v1.0-beta.1 – internt test, Apple Silicon
 
-Paketering av Python, bibliotek och HIDAPI i en fristående app och DMG. Lokal ad hoc-signering för test. Developer ID, notarisering och installation på en annan Mac återstår. Ingen produktionsrelease.
+[Installations- och testguide](MACOS-BETA.md) för macOS 14+ på Apple Silicon. DMG med SwiftUI, Python 3.12.16, HIDAPI 0.15.0 och övriga beroenden. 37 tester godkända. Diskavbild och kontrollsumma verifierade. En kopia från monterad DMG klarade signaturkontroll och motortest med isolerad hemkatalog. XL identifierades. Kön nollställdes vid omstart och inställningarna sparades.
+
+ Lokal ad hoc-signering för test. Developer ID, notarisering och installation på en annan Mac återstår. Ingen produktionsrelease.
 
 ## Nästa steg
 
-1. M2 – implementera omstart från Stream Deck med tre sekunders nedräkning.
-2. USB-återanslutning är uppskjuten. Mini, Standard och fysisk Pi-regression återstår från M1.
-3. Följ upp Elgato-konflikten och val av målplattform. Följ upp roadmap i Software Development Weekly.
+1. Installera på en annan Mac utan utvecklingsverktyg och testa XL, konfiguration och webbmonitor.
+2. M2 – implementera omstart från Stream Deck med tre sekunders nedräkning.
+3. USB-återanslutning är uppskjuten. Mini, Standard och fysisk Pi-regression återstår från M1.
+4. Följ upp Elgato-konflikten och val av målplattform. Följ upp roadmap i Software Development Weekly.

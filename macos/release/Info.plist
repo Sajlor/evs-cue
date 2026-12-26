@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>EVS Cue</string>
+<key>CFBundleDisplayName</key><string>EVS Cue</string>
+<key>CFBundleExecutable</key><string>EVSCue</string>
+<key>CFBundleIdentifier</key><string>se.sajlor.evscue</string>
+<key>CFBundleIconFile</key><string>EVSCue.icns</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>1.0.0</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleGetInfoString</key><string>EVS Cue 1.0-beta.1 • Internal testing</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>NSBonjourServices</key><array><string>_http._tcp</string></array>
+<key>NSLocalNetworkUsageDescription</key><string>Share the read-only cue monitor with devices on your production network.</string>
+<key>NSHighResolutionCapable</key><true/>
+</dict></plist>

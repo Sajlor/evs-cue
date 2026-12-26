@@ -46,6 +46,13 @@ final class Engine {
 
     func start() async throws {
         let resources = Bundle.main.resourceURL!
+        #if STANDALONE
+        let runtime = resources.appendingPathComponent("Runtime", isDirectory: true)
+        child.executableURL = runtime.appendingPathComponent("CueWorker")
+        child.currentDirectoryURL = runtime
+        child.arguments = ["engine"]
+        child.environment = ["HOME": NSHomeDirectory(), "PATH": "/usr/bin:/bin", "LANG": "en_US.UTF-8"]
+        #else
         let runtime = try String(contentsOf: resources.appendingPathComponent("runtime.txt"),
                                  encoding: .utf8).components(separatedBy: "\n")
         guard runtime.count >= 2 else { throw URLError(.fileDoesNotExist) }
@@ -54,6 +61,7 @@ final class Engine {
         child.arguments = ["-B", "-s", "-m", "macos.native"]
         child.environment = ["PYTHONPATH": runtime[1], "HOME": NSHomeDirectory(),
                              "PATH": "/usr/bin:/bin", "LANG": "en_US.UTF-8"]
+        #endif
         child.standardInput = input
         child.standardOutput = output
         try child.run()
@@ -154,6 +162,10 @@ extension Engine {
         let feedback = Pipe()
         worker.executableURL = child.executableURL
         worker.currentDirectoryURL = child.currentDirectoryURL
+        #if STANDALONE
+        worker.arguments = ["xl"]
+        worker.environment = child.environment
+        #else
         worker.arguments = ["-B", "-s", "-m", "macos.xl"]
         var environment = child.environment ?? [:]
         environment["PATH"] = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
@@ -161,6 +173,7 @@ extension Engine {
             environment["DYLD_FALLBACK_LIBRARY_PATH"] = deps
         }
         worker.environment = environment
+        #endif
         worker.standardInput = control
         worker.standardOutput = feedback
         try worker.run()

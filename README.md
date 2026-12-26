@@ -3,7 +3,7 @@ FIFO colour cue display for broadcast operations on Raspberry Pi.
 
 ## macOS development
 
-[Build and test the M2 SwiftUI app](docs/MACOS-M2.md) · [macOS roadmap](docs/MACOS-ROADMAP.md)
+[Standalone macOS beta](docs/MACOS-BETA.md) · [Build and test the M2 SwiftUI app](docs/MACOS-M2.md) · [macOS roadmap](docs/MACOS-ROADMAP.md)
 
 ## Install on a Raspberry Pi
 
