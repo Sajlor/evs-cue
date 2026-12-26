@@ -7,6 +7,8 @@ FIFO colour cue display for broadcast operations on Raspberry Pi.
 
 ## Install on a Raspberry Pi
 
+[Raspberry Pi roadmap](docs/RASPBERRY-PI-ROADMAP.md)
+
 **v0.9** is the release package for Raspberry Pi OS Desktop (64-bit). Download `evs-cue-v0.9.zip` from the [v0.9 GitHub release](https://github.com/Sajlor/evs-cue/releases/tag/v0.9). The Pi needs internet access during installation.
 
 1. Copy the ZIP to the Pi’s **Downloads** folder with File Manager.
