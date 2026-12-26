@@ -1,0 +1,21 @@
+import SwiftUI
+
+final class Delegate: NSObject, NSApplicationDelegate {
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+}
+
+@main
+struct EVSCueApp: App {
+    @NSApplicationDelegateAdaptor(Delegate.self) var delegate
+    @StateObject private var console = Console()
+
+    var body: some Scene {
+        Window("EVS Cue", id: "console") {
+            Dashboard(model: console)
+                .task { await console.run() }
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
+                    console.engine.stop()
+                }
+        }.defaultSize(width: 900, height: 610)
+    }
+}

@@ -1,7 +1,7 @@
 # EVS Cue for macOS – Project To-Do List
 
-**Senast uppdaterad:** 2026-12-26  
-**Projektstatus:** M2 pågår – [teknisk analys och testprotokoll](MACOS-M1.md)  
+**Senast uppdaterad:** 2026-12-26<br>
+**Projektstatus:** M2 pågår – [SwiftUI och bygginstruktioner](MACOS-M2.md) · [M1](MACOS-M1.md)<br>
 **Mål:** Fristående macOS-applikation för professionell liveproduktion.  
 **Första planerade release:** v1.0 macOS  
 **Föreslagen grafisk profil:** NEP
@@ -43,10 +43,10 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 
 | ID | Uppgift | Prioritet | Status |
 |---|---|---|---|
-| 02.01 | Förbereda Xcode-miljö | Hög | Ej påbörjat |
+| 02.01 | Förbereda Xcode-miljö | Hög | Klart |
 | 02.02 | Skapa macOS development branch | Hög | Klart |
-| 02.03 | Skapa SwiftUI-projekt | Hög | Pågår |
-| 02.04 | Anpassa repositorystruktur | Hög | Pågår |
+| 02.03 | Skapa SwiftUI-projekt | Hög | Klart |
+| 02.04 | Anpassa repositorystruktur | Hög | Klart |
 | 02.05 | Separera plattformsspecifik och gemensam kod | Hög | Pågår |
 | 02.06 | Inventera Python-beroenden | Hög | Klart |
 | 02.07 | Konfigurera automatiserade tester | Medel | Pågår |
@@ -58,15 +58,15 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 | ID | Uppgift | Prioritet | Status |
 |---|---|---|---|
 | 03.01 | Anpassa befintlig Python-backend | Hög | Pågår |
-| 03.02 | Implementera FIFO Cue Engine | Hög | Pågår |
+| 03.02 | Implementera FIFO Cue Engine | Hög | Klart |
 | 03.03 | Bibehålla kompatibilitet med befintligt API (undantag: strömfunktioner) | Hög | Pågår |
-| 03.04 | Implementera lokal webbserver | Hög | Pågår |
+| 03.04 | Implementera lokal webbserver | Hög | Klart |
 | 03.05 | Anpassa Webconfig | Hög | Ej påbörjat |
 | 03.06 | Paketera Python utan externa installationskrav | Hög | Ej påbörjat |
 | 03.07 | Implementera konfigurationslagring | Hög | Ej påbörjat |
 | 03.08 | Import/export av Raspberry Pi-konfigurationer | Medel | Ej påbörjat |
 | 03.09 | Konfigurerbar nätverksport | Medel | Ej påbörjat |
-| 03.10 | Hantering av portkonflikter | Medel | Ej påbörjat |
+| 03.10 | Hantering av portkonflikter | Medel | Klart |
 | 03.11 | Säker hantering av lösenord | Hög | Ej påbörjat |
 | 03.12 | Säkerställa full funktionalitet offline | Hög | Ej påbörjat |
 | 03.13 | Avlägsna hårdvarurelaterade strömfunktioner, inklusive API-anrop | Hög | Pågår |
@@ -77,16 +77,16 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 |---|---|---|---|
 | 04.01 | Implementera NEP Design System | Hög | Ej påbörjat |
 | 04.02 | Skapa macOS-appikon | Medel | Ej påbörjat |
-| 04.03 | Main Dashboard | Hög | Pågår |
-| 04.04 | Current Cue Display | Hög | Pågår |
-| 04.05 | Upcoming Cue Queue | Hög | Pågår |
-| 04.06 | NEXT & CLEAR Controls | Hög | Pågår |
+| 04.03 | Main Dashboard | Hög | Klart |
+| 04.04 | Current Cue Display | Hög | Klart |
+| 04.05 | Upcoming Cue Queue | Hög | Klart |
+| 04.06 | NEXT & CLEAR Controls | Hög | Klart |
 | 04.07 | Virtuell Stream Deck | Medel | Ej påbörjat |
 | 04.08 | Settings Window | Hög | Ej påbörjat |
 | 04.09 | System Status Panel | Hög | Pågår |
 | 04.10 | About & Version Information | Medel | Ej påbörjat |
 | 04.11 | macOS Menu Bar Integration | Medel | Ej påbörjat |
-| 04.12 | Tangentbordsgenvägar | Medel | Ej påbörjat |
+| 04.12 | Tangentbordsgenvägar | Medel | Pågår |
 | 04.13 | Log Viewer | Medel | Ej påbörjat |
 | 04.14 | Dark Mode | Medel | Ej påbörjat |
 
@@ -134,19 +134,19 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 |---|---|---|---|
 | 07.01 | Implementera övervakning av Cue Engine | Kritisk | Ej påbörjat |
 | 07.02 | Automatisk återstart vid krasch | Kritisk | Ej påbörjat |
-| 07.03 | Manuell Restart Cue Engine från Setup och Stream Deck | Hög | Ej påbörjat |
+| 07.03 | Manuell Restart Cue Engine från Setup och Stream Deck | Hög | Pågår |
 | 07.04 | Behålla konfiguration vid omstart | Hög | Ej påbörjat |
-| 07.05 | Nollställa FIFO-kön vid omstart | Hög | Ej påbörjat |
+| 07.05 | Nollställa FIFO-kön vid omstart | Hög | Klart |
 | 07.06 | Återansluta Stream Deck automatiskt | Hög | Ej påbörjat |
 | 07.07 | Återansluta Cue Monitor automatiskt | Hög | Ej påbörjat |
-| 07.08 | Statusindikering RESTARTING | Hög | Ej påbörjat |
-| 07.09 | Statusindikering READY | Hög | Ej påbörjat |
-| 07.10 | Statusindikering ENGINE FAULT | Hög | Ej påbörjat |
+| 07.08 | Statusindikering RESTARTING | Hög | Pågår |
+| 07.09 | Statusindikering READY | Hög | Klart |
+| 07.10 | Statusindikering ENGINE FAULT | Hög | Pågår |
 | 07.11 | Begränsa automatiska återstartsförsök (föreslaget max tre misslyckade) | Hög | Ej påbörjat |
 | 07.12 | Logga krascher och återstarter | Hög | Ej påbörjat |
 | 07.13 | Förhindra oändliga restart-loopar | Kritisk | Ej påbörjat |
 | 07.14 | Automatisk programstart vid inloggning | Medel | Ej påbörjat |
-| 07.15 | Säker avstängning av applikationen | Hög | Pågår |
+| 07.15 | Säker avstängning av applikationen | Hög | Klart |
 | 07.16 | Definiera säker bildstatus vid motorfel | Kritisk | Ej påbörjat |
 
 ## 08 – Remote Mode
@@ -201,7 +201,7 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 
 | ID | Uppgift | Prioritet | Status |
 |---|---|---|---|
-| 11.01 | Uppdatera GitHub README | Hög | Ej påbörjat |
+| 11.01 | Uppdatera GitHub README | Hög | Pågår |
 | 11.02 | Installation Guide – English | Hög | Ej påbörjat |
 | 11.03 | Installation Guide – Swedish | Medel | Ej påbörjat |
 | 11.04 | Operator Quick Guide | Hög | Ej påbörjat |
@@ -231,12 +231,12 @@ Preliminär uppskattning. Fysiska långtidstester tillkommer.
 | Status | Antal |
 |---|---:|
 | Totalt | 132 |
-| Pågår | 23 |
+| Pågår | 19 |
 | Förslag | 6 |
 | Beslutat | 3 |
-| Ej påbörjat | 79 |
+| Ej påbörjat | 70 |
 | Fysisk test | 18 |
-| Klart | 3 |
+| Klart | 16 |
 
 ## Test 2026-12-25
 
@@ -246,8 +246,12 @@ Preliminär uppskattning. Fysiska långtidstester tillkommer.
 
 06.06 – XL godkänd i M1 med Elgatos app avslutad. Alla sex tryck och släpp registrerades i en isolerad kö. Cue → RED → GREEN → NEXT lämnade GREEN kvar. CLEAR tömde kön och Setup återställde startsidan. Operatören bekräftade grafiken och räknaren 0 → 1 → 2 → 1 → 0.
 
+## M2 – 2026-12-26
+
+SwiftUI-panelen startade på Apple Silicon med en egen Python-process på en ledig lokal port. RED → GREEN → BLUE visades i ordning. Retur avancerade till GREEN och CLEAR tömde kön. Omstart via kugghjulet rensade YELLOW och återgick till READY i samma fönster. Alla 24 befintliga tester och två Mac-tester godkändes. Utvecklingsbygget kräver lokal Python. XL-testet ovan gäller M1.
+
 ## Nästa steg
 
-1. M2 – bygg och verifiera SwiftUI-panelen med befintlig Python-motor, FIFO, NEXT och CLEAR.
+1. M2 – anslut Stream Deck till samma kö som SwiftUI och komplettera inställningar och felhantering.
 2. USB-återanslutning är uppskjuten. Mini, Standard och fysisk Pi-regression återstår från M1.
 3. Följ upp Elgato-konflikten och val av målplattform. Följ upp roadmap i Software Development Weekly.
