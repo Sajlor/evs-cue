@@ -157,7 +157,7 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 | 08.02 | Ansluta till Raspberry Pi-baserad EVS Cue | Medel | Ej påbörjat |
 | 08.03 | Ansluta till annan macOS-baserad EVS Cue | Medel | Ej påbörjat |
 | 08.04 | Remote Queue Control | Medel | Ej påbörjat |
-| 08.05 | Remote Cue Monitor | Medel | Ej påbörjat |
+| 08.05 | Remote Cue Monitor | Medel | Klart |
 | 08.06 | Automatisk återanslutning vid nätverksavbrott | Medel | Ej påbörjat |
 | 08.07 | Connection Status | Medel | Ej påbörjat |
 | 08.08 | Bonjour Network Discovery (förslag) | Låg | Ej påbörjat |
@@ -234,9 +234,9 @@ Preliminär uppskattning. Fysiska långtidstester tillkommer.
 | Pågår | 21 |
 | Förslag | 6 |
 | Beslutat | 3 |
-| Ej påbörjat | 63 |
+| Ej påbörjat | 62 |
 | Fysisk test | 18 |
-| Klart | 21 |
+| Klart | 22 |
 
 ## Test 2026-12-25
 
@@ -257,6 +257,8 @@ SwiftUI-panelen startade på Apple Silicon med en egen Python-process på en led
 04.08, 06.07 – separat NEP-fönster för färger, namn, ordning, modellvisa layouter och placering av Setup, NEXT och CLEAR. Namn och logotyp nås i samma fönster. Förhandsvisning med XL ansluten kontrollerad. 29 Python- och 3 Swift-tester godkända. Sparad XL-layout verifierad mot config.json och fysisk enhet. Tangenterna 1, 2, 3, 8, 9 och 11 gav BLUE, RED, CYAN, SILVER och GREEN i rätt ordning. Tangent 3 var tom och gav ingen cue. Vid separat namnprov visades REPLAY och CAM 2 korrekt på fysisk XL och i kön i rätt ordning. Köade namn behölls när BLUE och RED återställdes. Konfigurationen verifierades mot kopian före testet.
 
 07.04–07.06 – omstart via Setup godkänd med fysisk XL. SwiftUI låg kvar, motor och XL-process startades om, YELLOW tömdes och READY visades. Oförändrad config.json vid bytejämförelse. XL återanslöt automatiskt. Tangenterna 1, 3 och 11 gav BLUE och GREEN utan extra cue. USB-avbrott och omstart från fysisk knapp ingick inte.
+
+08.05 – valbar skrivskyddad webbmonitor för iPad och dator. Länk och QR-kod i Mac-fönstret. Verifierat på vald nätverksadress i Mac-webbläsaren med RED, GREEN, NEXT och CLEAR. Operatören bekräftade att XL-tryckningar visades på en annan enhet i nätverket. Separat lyssnare utan skrivåtkomst. 35 tester godkända. Delningen stängs vid motoromstart.
 
 ## Nästa steg
 

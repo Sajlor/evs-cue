@@ -104,6 +104,13 @@ final class Engine {
                               data: JSONSerialization.data(withJSONObject: command.body))
     }
 
+    func share(_ address: String?) async throws -> URL? {
+        struct Result: Decodable { let url: URL? }
+        let body = try JSONSerialization.data(withJSONObject: ["address": address as Any])
+        let data = try await request("sharing", method: "POST", data: body)
+        return try JSONDecoder().decode(Result.self, from: data).url
+    }
+
     func configure(_ draft: DeckLayout) async throws {
         _ = try await request("config", method: "POST",
                               data: JSONEncoder().encode(draft.resolved))

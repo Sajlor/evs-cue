@@ -29,6 +29,17 @@ The first seven cues appear in one list with the current cue at the top. Queue i
 
 Open **Configuration** with Command-comma and choose **Name & logo**. Save up to 50 characters or save a blank name to restore EVS Cue. **Choose logo** immediately uploads a PNG or JPEG using the Pi image limits (4 megapixels, 4 MiB request including form data). **Restore NEP** removes the custom image. These settings persist locally as config.json and logo.png and do not modify any Pi.
 
+## View cues on an iPad or another computer
+
+1. On the Mac, select **Show controls** if necessary, then **Web monitor**. Choose the private IPv4 address on the same network as the other device. Select **Start sharing**.
+2. Open the link shown in the cue window, or click **Web monitor** again and scan the QR code. The usual address is `http://MAC-IP:8080/monitor`. If that port is busy, use the actual port displayed in the window.
+3. Add a cue from the Mac or XL. The browser displays the first seven cues, total count, title, logo and the viewing device’s local clock. The browser checks the queue every 250 ms. On request failure it hides the cues and retries automatically.
+4. Choose **Web monitor → Stop sharing** to turn off access. Sharing starts off and stops on engine restart or app exit. Enable it again after restarting or changing networks.
+
+Use a trusted production network. Anyone who can reach the selected address can view the monitor without signing in. HTTP is unencrypted. The separate viewer serves only the monitor page, script, logos and display data. It has no queue actions or configuration endpoints. The link stays visible in monitor-only mode while sharing is active.
+
+If the Mac can open the link but another device cannot, check the selected network, routing, local network permissions, wireless client isolation and firewall rules. Do not expose the port to the internet.
+
 ## Configuration
 
 Open **Configuration** from the operator strip or press Command-comma. The monitor remains available while you edit. The preview starts on XL. Selecting Mini, Standard / MK.2 or XL edits that model’s key positions independently. The colour list and names are shared. Physical operation in M2 currently supports the XL.
@@ -50,7 +61,7 @@ Swift passes the active engine port and credential to a separate XL process over
 
 ## Process and failure behaviour
 
-Swift launches macos.native with a dedicated stdin pipe. Waitress selects an available IPv4 loopback port and sends it and a random per-process credential to Swift over stdout. The allowlist covers GET /api/state, POST /api/action, POST /api/config, POST /api/monitor-title, GET /logo.png and POST or DELETE /api/logo. All require the session header. Writes also use the existing Flask Basic authentication. The Pi worker bypass is disabled. EOF on stdin tells the child to exit.
+Swift launches macos.native with a dedicated stdin pipe. Waitress selects an available IPv4 loopback port and sends it and a random per-process credential to Swift over stdout. The allowlist covers GET /api/state, POST /api/action, POST /api/config, POST /api/sharing, POST /api/monitor-title, GET /logo.png and POST or DELETE /api/logo. All require the session header. Writes also use the existing Flask Basic authentication. The Pi worker bypass is disabled. EOF on stdin tells the child to exit.
 
 The console sends commands in order and refreshes state after each write. An uncertain command is never replayed. Check the displayed queue before continuing after an error. On transport failure the dashboard hides stale cues and offers manual recovery. If startup fails, check runtime.txt in the bundle and rebuild with the environment above.
 
@@ -58,8 +69,8 @@ The console sends commands in order and refreshes state after each write. An unc
 
 ```sh
 .venv/bin/python3 -m unittest discover -s tests
-.venv/bin/python3 -m unittest macos.test_poc macos.test_native
+.venv/bin/python3 -m unittest macos.test_poc macos.test_native macos.test_web_monitor
 swift test --package-path macos
 ```
 
-On 2026-12-26 all 32 tests (29 Python and 3 Swift) passed on Mac. The native window also passed operator checks 1–4. The M1 Deck process uses a separate endpoint and cannot operate this queue. The integrated M2 XL passed the mixed dashboard and physical key check above, with CLEAR issued from SwiftUI. Automatic crash recovery, external monitor output and standalone Python packaging remain open. USB reconnection testing is deferred. No hardware power controls are available.
+On 2026-12-26 all 35 tests (32 Python and 3 Swift) passed on Mac. The native window also passed operator checks 1–4. The M1 Deck process uses a separate endpoint and cannot operate this queue. The integrated M2 XL passed the mixed dashboard and physical key check above, with CLEAR issued from SwiftUI. Automatic crash recovery, external monitor output and standalone Python packaging remain open. USB reconnection testing is deferred. No hardware power controls are available.

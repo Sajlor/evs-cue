@@ -9,6 +9,7 @@ final class Console: ObservableObject {
     @Published var notice = ""
     @Published var xl = "Connect XL"
     @Published var deckWarning = ""
+    @Published var webURL: URL?
     var engine = Engine()
     private var wantsXL = false
 
@@ -52,6 +53,7 @@ final class Console: ObservableObject {
         notice = ""
         xl = "Connect XL"
         deckWarning = ""
+        webURL = nil
         engine.stop()
         engine = Engine()
         Task { await run() }
@@ -97,6 +99,7 @@ final class Console: ObservableObject {
             }
         } catch {
             guard id == generation else { return }
+            webURL = nil
             client.stop()
             snapshot = nil
             pending.removeAll()
@@ -183,6 +186,9 @@ struct Dashboard: View {
                     if model.status == "READY" { Button("Dismiss") { model.notice = "" } }
                     else { Button("Restart Engine") { model.restart() } }
                 }.padding(8).foregroundStyle(.orange)
+            }
+            if model.webURL != nil || !monitorOnly {
+                MonitorSharing(model: model)
             }
             if !monitorOnly { controls }
         }
