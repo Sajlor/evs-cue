@@ -135,9 +135,9 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 | 07.01 | Implementera övervakning av Cue Engine | Kritisk | Ej påbörjat |
 | 07.02 | Automatisk återstart vid krasch | Kritisk | Ej påbörjat |
 | 07.03 | Manuell Restart Cue Engine från Setup och Stream Deck | Hög | Pågår |
-| 07.04 | Behålla konfiguration vid omstart | Hög | Ej påbörjat |
+| 07.04 | Behålla konfiguration vid omstart | Hög | Klart |
 | 07.05 | Nollställa FIFO-kön vid omstart | Hög | Klart |
-| 07.06 | Återansluta Stream Deck automatiskt | Hög | Ej påbörjat |
+| 07.06 | Återansluta Stream Deck automatiskt | Hög | Klart |
 | 07.07 | Återansluta Cue Monitor automatiskt | Hög | Ej påbörjat |
 | 07.08 | Statusindikering RESTARTING | Hög | Pågår |
 | 07.09 | Statusindikering READY | Hög | Klart |
@@ -234,9 +234,9 @@ Preliminär uppskattning. Fysiska långtidstester tillkommer.
 | Pågår | 21 |
 | Förslag | 6 |
 | Beslutat | 3 |
-| Ej påbörjat | 65 |
+| Ej påbörjat | 63 |
 | Fysisk test | 18 |
-| Klart | 19 |
+| Klart | 21 |
 
 ## Test 2026-12-25
 
@@ -256,8 +256,10 @@ SwiftUI-panelen startade på Apple Silicon med en egen Python-process på en led
 
 04.08, 06.07 – separat NEP-fönster för färger, namn, ordning, modellvisa layouter och placering av Setup, NEXT och CLEAR. Namn och logotyp nås i samma fönster. Förhandsvisning med XL ansluten kontrollerad. 29 Python- och 3 Swift-tester godkända. Sparad XL-layout verifierad mot config.json och fysisk enhet. Tangenterna 1, 2, 3, 8, 9 och 11 gav BLUE, RED, CYAN, SILVER och GREEN i rätt ordning. Tangent 3 var tom och gav ingen cue. Vid separat namnprov visades REPLAY och CAM 2 korrekt på fysisk XL och i kön i rätt ordning. Köade namn behölls när BLUE och RED återställdes. Konfigurationen verifierades mot kopian före testet.
 
+07.04–07.06 – omstart via Setup godkänd med fysisk XL. SwiftUI låg kvar, motor och XL-process startades om, YELLOW tömdes och READY visades. Oförändrad config.json vid bytejämförelse. XL återanslöt automatiskt. Tangenterna 1, 3 och 11 gav BLUE och GREEN utan extra cue. USB-avbrott och omstart från fysisk knapp ingick inte.
+
 ## Nästa steg
 
-1. M2 – verifiera XL efter motoromstart.
+1. M2 – implementera omstart från Stream Deck med tre sekunders nedräkning.
 2. USB-återanslutning är uppskjuten. Mini, Standard och fysisk Pi-regression återstår från M1.
 3. Följ upp Elgato-konflikten och val av målplattform. Följ upp roadmap i Software Development Weekly.
