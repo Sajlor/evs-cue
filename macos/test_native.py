@@ -117,3 +117,38 @@ class NativeTest(unittest.TestCase):
         self.assertEqual(counts, ["NEXT\n1", "NEXT\n2", "NEXT\n1", "NEXT\n0"])
         ready.assert_called_once()
         deck.close.assert_called_once()
+
+    def test_monitor_branding(self):
+        from pathlib import Path
+        from io import BytesIO
+        from PIL import Image
+
+        title = self.url + "monitor-title"
+        logo = self.url + "logo"
+        image = self.url.removesuffix("api/") + "logo.png"
+        self.assertEqual(self.client.post(title, json={"title": "Truck"}, timeout=2).status_code, 403)
+        self.client.headers["X-EVS-Session"] = self.token
+        self.client.auth = ("admin", self.token)
+
+        def state():
+            return self.client.get(self.url + "state", timeout=2).json()
+
+        def name(text):
+            return self.client.post(title, json={"title": text}, timeout=2)
+
+        self.assertEqual(name("A" * 51).status_code, 400)
+        self.assertEqual(name("  Studio A  ").status_code, 200)
+        self.assertEqual(state()["monitor_title"], "Studio A")
+        png = Path("static/nep-logo-deck.png").read_bytes()
+        jpeg = BytesIO()
+        Image.open(BytesIO(png)).convert("RGB").save(jpeg, format="JPEG")
+        for payload in [png, jpeg.getvalue()]:
+            before = state()["logo_version"]
+            result = self.client.post(logo, files={"logo": ("logo", payload)}, timeout=2)
+            self.assertEqual(result.status_code, 200)
+            self.assertNotEqual(before, state()["logo_version"])
+            self.assertEqual(Image.open(BytesIO(self.client.get(image, timeout=2).content)).format, "PNG")
+        self.assertEqual(self.client.delete(logo, timeout=2).status_code, 200)
+        self.assertFalse(state()["logo"])
+        self.assertEqual(name(" ").status_code, 200)
+        self.assertEqual(state()["monitor_title"], "EVS Cue")

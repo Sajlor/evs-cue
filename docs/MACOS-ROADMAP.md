@@ -63,7 +63,7 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 | 03.04 | Implementera lokal webbserver | Hög | Klart |
 | 03.05 | Anpassa Webconfig | Hög | Ej påbörjat |
 | 03.06 | Paketera Python utan externa installationskrav | Hög | Ej påbörjat |
-| 03.07 | Implementera konfigurationslagring | Hög | Ej påbörjat |
+| 03.07 | Implementera konfigurationslagring | Hög | Pågår |
 | 03.08 | Import/export av Raspberry Pi-konfigurationer | Medel | Ej påbörjat |
 | 03.09 | Konfigurerbar nätverksport | Medel | Ej påbörjat |
 | 03.10 | Hantering av portkonflikter | Medel | Klart |
@@ -75,14 +75,14 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 
 | ID | Uppgift | Prioritet | Status |
 |---|---|---|---|
-| 04.01 | Implementera NEP Design System | Hög | Ej påbörjat |
+| 04.01 | Implementera NEP Design System | Hög | Pågår |
 | 04.02 | Skapa macOS-appikon | Medel | Ej påbörjat |
 | 04.03 | Main Dashboard | Hög | Klart |
 | 04.04 | Current Cue Display | Hög | Klart |
 | 04.05 | Upcoming Cue Queue | Hög | Klart |
 | 04.06 | NEXT & CLEAR Controls | Hög | Klart |
 | 04.07 | Virtuell Stream Deck | Medel | Ej påbörjat |
-| 04.08 | Settings Window | Hög | Ej påbörjat |
+| 04.08 | Settings Window | Hög | Pågår |
 | 04.09 | System Status Panel | Hög | Pågår |
 | 04.10 | About & Version Information | Medel | Ej påbörjat |
 | 04.11 | macOS Menu Bar Integration | Medel | Ej påbörjat |
@@ -94,7 +94,7 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 
 | ID | Uppgift | Prioritet | Status |
 |---|---|---|---|
-| 05.01 | Native Cue Monitor-fönster | Hög | Ej påbörjat |
+| 05.01 | Native Cue Monitor-fönster | Hög | Pågår |
 | 05.02 | Kantlöst fullskärmsläge | Hög | Ej påbörjat |
 | 05.03 | Val av extern bildskärm | Hög | Ej påbörjat |
 | 05.04 | Automatisk detektering av bildskärmar | Hög | Ej påbörjat |
@@ -231,10 +231,10 @@ Preliminär uppskattning. Fysiska långtidstester tillkommer.
 | Status | Antal |
 |---|---:|
 | Totalt | 132 |
-| Pågår | 18 |
+| Pågår | 22 |
 | Förslag | 6 |
 | Beslutat | 3 |
-| Ej påbörjat | 70 |
+| Ej påbörjat | 66 |
 | Fysisk test | 18 |
 | Klart | 17 |
 
@@ -251,6 +251,8 @@ Preliminär uppskattning. Fysiska långtidstester tillkommer.
 SwiftUI-panelen startade på Apple Silicon med en egen Python-process på en ledig lokal port. RED → GREEN → BLUE visades i ordning. Retur avancerade till GREEN och CLEAR tömde kön. Omstart via kugghjulet rensade YELLOW och återgick till READY i samma fönster. Alla 24 befintliga tester och två Mac-tester godkändes. Utvecklingsbygget kräver lokal Python. XL-testet ovan gäller M1.
 
 06.02, 06.06, 06.10 – **Connect XL** kopplar en separat XL-process till samma autentiserade kö som SwiftUI. Fysiskt test godkänt. RED från panelen, GREEN och NEXT från XL gav GREEN som enda cue. Operatören bekräftade räknaren 1 → 2 → 1. CLEAR i panelen gav Standby. 27 tester godkända. USB-återanslutning och ny anslutning efter motoromstart återstår att verifiera.
+
+03.07, 04.01, 04.08, 05.01 – NEP-logotyp, klocka, totalt antal och de sju första färgraderna i en lista enligt Pi. Monitorläge i samma fönster. Åtta köposter och NEXT verifierade i SwiftUI. Namn och logotyp kan ändras och återställas. 28 tester godkända inklusive PNG, JPEG och namn via API. Separat monitorfönster återstår.
 
 ## Nästa steg
 

@@ -17,7 +17,11 @@ def main():
 
     def local(environ, start_response):
         route = (environ["REQUEST_METHOD"], environ["PATH_INFO"])
-        if route not in {("GET", "/api/state"), ("POST", "/api/action")}:
+        if route not in {
+            ("GET", "/api/state"), ("POST", "/api/action"),
+            ("POST", "/api/monitor-title"), ("GET", "/logo.png"),
+            ("POST", "/api/logo"), ("DELETE", "/api/logo"),
+        }:
             return Response(status=404)(environ, start_response)
         # Keep the Pi worker's loopback exception outside this private API.
         environ.pop("HTTP_X_EVS_LOCAL", None)

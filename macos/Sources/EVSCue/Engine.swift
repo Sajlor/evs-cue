@@ -8,6 +8,8 @@ struct Cue: Codable, Equatable {
 struct Snapshot: Decodable {
     let buttons: [Cue]
     let queue: [Cue]
+    let monitor_title: String
+    let logo_version: String?
 }
 
 enum Command {
@@ -68,14 +70,17 @@ final class Engine {
         base = URL(string: "http://127.0.0.1:\(port)/api/")
     }
 
-    private func request(_ command: Command?) async throws -> Data {
+    private func request(_ path: String, method: String = "GET", data: Data? = nil,
+                         type: String = "application/json") async throws -> Data {
         guard let base, child.isRunning else { throw URLError(.notConnectedToInternet) }
-        var req = URLRequest(url: base.appendingPathComponent(command == nil ? "state" : "action"))
+        let url = path == "logo.png" ? base.deletingLastPathComponent().appendingPathComponent(path)
+                                    : base.appendingPathComponent(path)
+        var req = URLRequest(url: url)
         req.setValue(token, forHTTPHeaderField: "X-EVS-Session")
-        if let command {
-            req.httpMethod = "POST"
-            req.httpBody = try JSONSerialization.data(withJSONObject: command.body)
-            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if method != "GET" {
+            req.httpMethod = method
+            req.httpBody = data
+            req.setValue(type, forHTTPHeaderField: "Content-Type")
             let auth = Data("admin:\(token)".utf8).base64EncodedString()
             req.setValue("Basic " + auth, forHTTPHeaderField: "Authorization")
         }
@@ -87,11 +92,32 @@ final class Engine {
     }
 
     func read() async throws -> Snapshot {
-        try JSONDecoder().decode(Snapshot.self, from: await request(nil))
+        try JSONDecoder().decode(Snapshot.self, from: await request("state"))
     }
 
     func send(_ command: Command) async throws {
-        _ = try await request(command)
+        _ = try await request("action", method: "POST",
+                              data: JSONSerialization.data(withJSONObject: command.body))
+    }
+
+    func title(_ text: String) async throws {
+        _ = try await request("monitor-title", method: "POST",
+                              data: JSONSerialization.data(withJSONObject: ["title": text]))
+    }
+
+    func logo() async throws -> Data { try await request("logo.png") }
+
+    func setLogo(_ image: Data?) async throws {
+        guard let image else {
+            _ = try await request("logo", method: "DELETE")
+            return
+        }
+        let boundary = UUID().uuidString
+        var body = Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"logo\"; filename=\"logo\"\r\nContent-Type: application/octet-stream\r\n\r\n".utf8)
+        body.append(image)
+        body.append(Data("\r\n--\(boundary)--\r\n".utf8))
+        _ = try await request("logo", method: "POST", data: body,
+                              type: "multipart/form-data; boundary=\(boundary)")
     }
 
     func stop() {

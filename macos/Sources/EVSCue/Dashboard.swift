@@ -3,6 +3,8 @@ import SwiftUI
 @MainActor
 final class Console: ObservableObject {
     @Published var snapshot: Snapshot?
+    @Published var logo: NSImage?
+    private var logoVersion: String?
     @Published var status = "STARTING"
     @Published var notice = ""
     @Published var xl = "Connect XL"
@@ -73,6 +75,15 @@ final class Console: ObservableObject {
                 }
                 let state = try await client.read()
                 guard id == generation else { return }
+                if state.logo_version != logoVersion {
+                    var image: NSImage?
+                    if state.logo_version != nil, let bytes = try? await client.logo() {
+                        image = NSImage(data: bytes)
+                    }
+                    guard id == generation else { return }
+                    logo = image
+                    logoVersion = state.logo_version
+                }
                 snapshot = state
                 if status != "READY" && wantsXL { toggleXL() }
                 status = "READY"
@@ -102,7 +113,7 @@ extension Cue {
         return (Double(value >> 16) / 255, Double((value >> 8) & 255) / 255, Double(value & 255) / 255)
     }
     var tint: Color { Color(red: rgb.0, green: rgb.1, blue: rgb.2) }
-    var ink: Color { rgb.0 * 0.299 + rgb.1 * 0.587 + rgb.2 * 0.114 > 0.47 ? .black : .white }
+    var ink: Color { rgb.0 * 0.299 + rgb.1 * 0.587 + rgb.2 * 0.114 > 150.0 / 255.0 ? .black : .white }
 }
 
 struct Pad: ButtonStyle {
@@ -123,34 +134,46 @@ struct Dashboard: View {
     @ObservedObject var model: Console
     @State private var restart = false
     private var queue: [Cue] { model.snapshot?.queue ?? [] }
-    private let panel = Color(red: 0.105, green: 0.132, blue: 0.20)
+    @State private var branding = false
+    @State private var monitorOnly = false
+    private let navy = Color(red: 21/255, green: 27/255, blue: 59/255)
+    private let line = Color(red: 52/255, green: 64/255, blue: 103/255)
+    private let muted = Color(red: 165/255, green: 177/255, blue: 207/255)
+    private var buttons: [Cue] { model.snapshot?.buttons ?? [] }
 
     var body: some View {
-        VStack(spacing: 20) {
-            HStack(spacing: 12) {
-                Image(systemName: "square.stack.3d.up.fill").foregroundStyle(.cyan)
-                Text("EVS Cue").font(.title2.bold())
-                Text("M2 DEV").font(.caption.monospaced()).foregroundStyle(.secondary)
-                Spacer()
-                Button { model.toggleXL() } label: {
-                    Label(model.xl, systemImage: "square.grid.3x3.fill")
+        VStack(spacing: 0) {
+            GeometryReader { geo in
+                let w = geo.size.width
+                let h = geo.size.height
+                let unit = min(w, h)
+                let size = min(80, w * 0.036, h * 0.068)
+                VStack(spacing: 0) {
+                    header(w, h, size)
+                    VStack(spacing: unit * 0.005) {
+                        ForEach(0..<7, id: \.self) { i in
+                            if let cue = queue.dropFirst(i).first {
+                                Text(cue.name).tracking(size * 0.04)
+                                    .font(.system(size: size, weight: .bold))
+                                    .lineLimit(1).minimumScaleFactor(0.35)
+                                    .foregroundStyle(cue.ink)
+                                    .padding(.horizontal, size * 0.6)
+                                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                    .background(cue.tint, in: RoundedRectangle(cornerRadius: unit * 0.0055))
+                            } else {
+                                Color.clear
+                            }
+                        }
+                    }
+                    .padding(.horizontal, w * 0.018).padding(.vertical, unit * 0.01)
                 }
-                .tint(model.xl == "XL connected" ? Color.mint : Color.secondary)
-                .disabled(model.status != "READY" || model.xl == "Connecting…")
-                .help(model.xl == "XL connected" ? "Disconnect XL" : "Connect Stream Deck XL")
-                Circle().fill(model.status == "READY" ? Color.mint : Color.orange).frame(width: 8)
-                Text(model.status).font(.system(.caption, design: .monospaced).bold())
-                Menu {
-                    Button("Restart Cue Engine…") { restart = true }
-                } label: { Image(systemName: "gearshape") }
-                .menuStyle(.borderlessButton).fixedSize().help("Setup")
-            }.frame(height: 32)
+            }
             if !model.deckWarning.isEmpty {
                 HStack {
                     Text(model.deckWarning)
                     Spacer()
                     Button("Dismiss") { model.deckWarning = "" }
-                }.foregroundStyle(.orange)
+                }.padding(8).foregroundStyle(.orange)
             }
             if !model.notice.isEmpty {
                 HStack {
@@ -158,81 +181,89 @@ struct Dashboard: View {
                     Spacer()
                     if model.status == "READY" { Button("Dismiss") { model.notice = "" } }
                     else { Button("Restart Engine") { model.restart() } }
-                }.foregroundStyle(.orange)
+                }.padding(8).foregroundStyle(.orange)
             }
-            HStack(spacing: 16) {
-                VStack(spacing: 14) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 16).fill(queue.first?.tint ?? panel)
-                        VStack(spacing: 12) {
-                            Text("CURRENT CUE").tracking(2).font(.caption.bold())
-                            Text(queue.first?.name ?? (model.status == "READY" ? "Standby" : "—"))
-                                .font(.system(size: 76, weight: .heavy, design: .rounded))
-                                .lineLimit(1).minimumScaleFactor(0.2)
-                        }.padding().foregroundStyle(queue.first?.ink ?? Color.white.opacity(0.75))
-                    }
-                    HStack(spacing: 12) {
-                        Button { model.enqueue(.next) } label: {
-                            Label("NEXT", systemImage: "forward.end.fill")
-                        }.buttonStyle(Pad(fill: .white, ink: .black)).keyboardShortcut(.return, modifiers: [])
-                        Button { model.enqueue(.clear) } label: {
-                            Label("CLEAR", systemImage: "trash")
-                        }.buttonStyle(Pad(fill: panel, ink: .white)).frame(width: 135)
-                    }.frame(height: 60).disabled(queue.isEmpty)
-                }
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack {
-                        Text("UP NEXT").tracking(1.5).font(.caption.bold())
-                        Spacer()
-                        Text("\(queue.count) total").monospacedDigit().foregroundStyle(.secondary)
-                    }
-                    Divider()
-                    if queue.count < 2 {
-                        Spacer()
-                        Text("No upcoming cues").foregroundStyle(.secondary).frame(maxWidth: .infinity)
-                        Spacer()
-                    } else {
-                        ScrollView {
-                            LazyVStack(spacing: 12) {
-                                ForEach(1..<max(1, queue.count), id: \.self) { i in
-                                    if queue.indices.contains(i) {
-                                        HStack {
-                                            Text(String(format: "%02d", i)).font(.body.monospacedDigit()).foregroundStyle(.secondary)
-                                            RoundedRectangle(cornerRadius: 4).fill(queue[i].tint).frame(width: 24, height: 24)
-                                            Text(queue[i].name).bold().lineLimit(1)
-                                            Spacer()
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }.padding(18).frame(width: 260).background(panel, in: RoundedRectangle(cornerRadius: 16))
-            }
-            HStack {
-                Text("ADD CUE").tracking(1.5).font(.caption.bold())
-                Spacer()
-                Text("Return   →   Next").foregroundStyle(.secondary).font(.caption)
-            }
-            let buttons = model.snapshot?.buttons ?? []
-            ScrollView(.horizontal, showsIndicators: buttons.count > 7) {
-                HStack(spacing: 10) {
-                    ForEach(buttons.indices, id: \.self) { i in
-                        let cue = buttons[i]
-                        Button(cue.name) { model.enqueue(.add(i)) }
-                            .buttonStyle(Pad(fill: cue.tint, ink: cue.ink))
-                            .frame(width: 103, height: 78)
-                            .disabled(queue.count >= 500)
-                    }
-                }
-            }.frame(height: 88)
+            if !monitorOnly { controls }
         }
-        .padding(24).frame(minWidth: 840, minHeight: 540)
-        .background(Color(red: 0.048, green: 0.064, blue: 0.112))
+        .frame(minWidth: 840, minHeight: 560)
+        .foregroundStyle(Color(red: 244/255, green: 246/255, blue: 1))
+        .background(Color(red: 14/255, green: 19/255, blue: 41/255))
         .preferredColorScheme(.dark)
+        .sheet(isPresented: $branding) { Branding(model: model) }
         .alert("Restart Cue Engine?", isPresented: $restart) {
             Button("Cancel", role: .cancel) {}
             Button("Restart", role: .destructive) { model.restart() }
         } message: { Text("This empties the queue and keeps your saved configuration.") }
+    }
+
+    private func header(_ w: CGFloat, _ h: CGFloat, _ size: CGFloat) -> some View {
+        ZStack {
+            Text(model.snapshot?.monitor_title ?? "EVS Cue")
+                .font(.system(size: size, weight: .bold))
+                .lineLimit(1).minimumScaleFactor(0.55).frame(width: w * 0.44)
+            HStack(spacing: w * 0.01) {
+                BrandMark(custom: model.logo)
+                    .frame(width: model.logo == nil ? min(150, w * 0.08) : w * 0.21,
+                           height: h * 0.086, alignment: .leading)
+                Spacer()
+                HStack(spacing: 8) {
+                    Text("Queue")
+                    Text(model.snapshot == nil ? "—" : String(queue.count)).bold()
+                }.monospacedDigit().font(.system(size: min(26, w * 0.0155)))
+                    .padding(.horizontal, 10).padding(.vertical, 4)
+                    .background(Color(red: 32/255, green: 43/255, blue: 82/255), in: Capsule())
+                    .overlay(Capsule().stroke(line))
+                VStack(alignment: .trailing, spacing: 1) {
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        Text(context.date, format: .verbatim("\(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased)):\(minute: .twoDigits):\(second: .twoDigits)", timeZone: .current, calendar: .current))
+                            .font(.system(size: min(44, w * 0.0225), weight: .bold)).monospacedDigit()
+                    }
+                    Button(monitorOnly ? "Show controls" : "Monitor only") { monitorOnly.toggle() }
+                        .buttonStyle(.plain).foregroundStyle(muted).font(.system(size: min(17, max(10, w * 0.01))))
+                        .keyboardShortcut("m", modifiers: [.command, .shift])
+                }
+            }.padding(.horizontal, w * 0.018)
+        }.frame(height: h * 0.11).background(navy)
+            .overlay(alignment: .bottom) { line.frame(height: 1) }
+    }
+
+    private var controls: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 10) {
+                Circle().fill(model.status == "READY" ? Color.mint : Color.orange).frame(width: 8)
+                Text(model.status).font(.caption.monospaced().bold())
+                Spacer()
+                Button { model.toggleXL() } label: { Label(model.xl, systemImage: "square.grid.3x3.fill") }
+                    .disabled(model.status != "READY" || model.xl == "Connecting…")
+                    .help(model.xl == "XL connected" ? "Disconnect XL" : "Connect Stream Deck XL")
+                Button { branding = true } label: { Label("Name & logo", systemImage: "photo") }
+                    .disabled(model.snapshot == nil).keyboardShortcut(",", modifiers: .command)
+                Menu {
+                    Button("Restart Cue Engine…") { restart = true }
+                } label: { Image(systemName: "gearshape") }
+                .menuStyle(.borderlessButton).fixedSize().help("Setup")
+            }
+            HStack(spacing: 8) {
+                GeometryReader { area in
+                    ScrollView(.horizontal, showsIndicators: buttons.count > 7) {
+                        HStack(spacing: 6) {
+                            ForEach(buttons.indices, id: \.self) { i in
+                                let cue = buttons[i]
+                                Button(cue.name) { model.enqueue(.add(i)) }
+                                    .buttonStyle(Pad(fill: cue.tint, ink: cue.ink))
+                                    .frame(width: (area.size.width - 36) / 7, height: 48)
+                                    .disabled(queue.count >= 500)
+                            }
+                        }
+                    }
+                }
+                Button("NEXT") { model.enqueue(.next) }
+                    .buttonStyle(Pad(fill: .white, ink: .black)).frame(width: 99)
+                    .keyboardShortcut(.return, modifiers: []).disabled(queue.isEmpty)
+                Button("CLEAR") { model.enqueue(.clear) }
+                    .buttonStyle(Pad(fill: line, ink: .white)).frame(width: 88).disabled(queue.isEmpty)
+            }.frame(height: 48)
+        }.padding(.horizontal, 16).padding(.vertical, 12).background(navy)
+            .overlay(alignment: .top) { line.frame(height: 1) }
     }
 }
