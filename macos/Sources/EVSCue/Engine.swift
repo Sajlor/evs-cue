@@ -23,6 +23,8 @@ enum Command {
 }
 
 final class Engine {
+    private var deck: Process?
+    private var deckInput: Pipe?
     private let child = Process()
     private let input = Pipe()
     private let output = Pipe()
@@ -93,7 +95,48 @@ final class Engine {
     }
 
     func stop() {
+        disconnectXL()
         session.invalidateAndCancel()
         try? input.fileHandleForWriting.close()
+    }
+}
+
+extension Engine {
+    @MainActor
+    func connectXL() async throws {
+        guard let port = base?.port, child.isRunning, deck == nil else {
+            throw URLError(.cannotConnectToHost)
+        }
+        let worker = Process()
+        let control = Pipe()
+        let feedback = Pipe()
+        worker.executableURL = child.executableURL
+        worker.currentDirectoryURL = child.currentDirectoryURL
+        worker.arguments = ["-B", "-s", "-m", "macos.xl"]
+        var environment = child.environment ?? [:]
+        environment["PATH"] = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+        if let deps = environment["PYTHONPATH"], !deps.isEmpty {
+            environment["DYLD_FALLBACK_LIBRARY_PATH"] = deps
+        }
+        worker.environment = environment
+        worker.standardInput = control
+        worker.standardOutput = feedback
+        try worker.run()
+        deck = worker
+        deckInput = control
+        try control.fileHandleForWriting.write(contentsOf: Data("\(port) \(token)\n".utf8))
+        let reader = feedback.fileHandleForReading
+        let result = await Task.detached { reader.availableData }.value
+        guard deck === worker, worker.isRunning, result == Data("READY\n".utf8) else {
+            throw URLError(.cannotConnectToHost)
+        }
+    }
+
+    var xlRunning: Bool { deck?.isRunning == true }
+
+    func disconnectXL() {
+        try? deckInput?.fileHandleForWriting.close()
+        deckInput = nil
+        deck = nil
     }
 }

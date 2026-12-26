@@ -32,15 +32,15 @@ def faces(size, state, setup):
                     state['next_keys'], state['clear_keys'], state['colour_layouts'])
 
 
-def dispatch(session, binding):
+def dispatch(session, binding, endpoint=None):
     if type(binding) is int:
         body = {'action': 'add', 'index': binding}
     elif binding in ('next', 'clear'):
         body = {'action': binding}
     else:
         return
-    session.post(BASE + '/api/action', json=body, timeout=1, allow_redirects=False,
-                 headers={'X-EVS-Local': 'streamdeck'}).raise_for_status()
+    session.post((endpoint or BASE) + '/api/action', json=body, timeout=1, allow_redirects=False,
+                 headers={} if endpoint else {'X-EVS-Local': 'streamdeck'}).raise_for_status()
 
 
 def render(deck, face):
@@ -56,10 +56,10 @@ def render(deck, face):
     return PILHelper.to_native_key_format(deck, image)
 
 
-def operate(deck):
+def operate(deck, *, endpoint=None, token=None, stop=None, ready=None):
     presses = SimpleQueue()
     displayed = []
-    setup = True
+    setup = endpoint is None
 
     def pressed(_, key, down):
         current = displayed
@@ -68,27 +68,39 @@ def operate(deck):
 
     with requests.Session() as session:
         session.trust_env = False
+        if endpoint:
+            if not token:
+                raise ValueError("Missing native session")
+            session.auth = ("admin", token)
+            session.headers["X-EVS-Session"] = token
         deck.open()
         try:
             deck.reset()
             deck.set_key_callback(pressed)
-            while deck.is_open() and deck.connected():
-                response = session.get(BASE + '/api/state', timeout=1, allow_redirects=False)
+            while (stop is None or not stop.is_set()) and deck.is_open() and deck.connected():
+                response = session.get((endpoint or BASE) + '/api/state', timeout=1, allow_redirects=False)
                 response.raise_for_status()
                 page = faces(deck.key_count(), response.json(), setup)
                 for key, face in enumerate(page):
                     if not displayed or displayed[key] != face:
                         deck.set_key_image(key, render(deck, face))
+                first = not displayed
                 displayed = page
+                if first and ready:
+                    ready()
                 time.sleep(.1)
-                while not presses.empty():
+                while not presses.empty() and (stop is None or not stop.is_set()):
                     binding = presses.get()
                     if binding in ('setup', 'cue'):
                         setup = binding == 'setup'
                     else:
-                        dispatch(session, binding)
+                        dispatch(session, binding, endpoint)
         finally:
-            deck.close()
+            try:
+                if stop is not None and deck.is_open():
+                    deck.reset()
+            finally:
+                deck.close()
 
 
 def main():

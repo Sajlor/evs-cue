@@ -5,7 +5,35 @@ final class Console: ObservableObject {
     @Published var snapshot: Snapshot?
     @Published var status = "STARTING"
     @Published var notice = ""
+    @Published var xl = "Connect XL"
+    @Published var deckWarning = ""
     var engine = Engine()
+    private var wantsXL = false
+
+    func toggleXL() {
+        deckWarning = ""
+        if xl == "XL connected" {
+            wantsXL = false
+            engine.disconnectXL()
+            xl = "Connect XL"
+            return
+        }
+        let client = engine
+        wantsXL = true
+        xl = "Connecting…"
+        Task {
+            do {
+                try await client.connectXL()
+                if client === engine { xl = "XL connected" }
+            } catch {
+                guard client === engine else { return }
+                client.disconnectXL()
+                wantsXL = false
+                xl = "Connect XL"
+                deckWarning = "XL unavailable. Check USB and HIDAPI, quit Elgato Stream Deck if running, then retry."
+            }
+        }
+    }
     private var pending: [Command] = []
     private var generation = 0
 
@@ -20,6 +48,8 @@ final class Console: ObservableObject {
         snapshot = nil
         pending.removeAll()
         notice = ""
+        xl = "Connect XL"
+        deckWarning = ""
         engine.stop()
         engine = Engine()
         Task { await run() }
@@ -44,7 +74,14 @@ final class Console: ObservableObject {
                 let state = try await client.read()
                 guard id == generation else { return }
                 snapshot = state
+                if status != "READY" && wantsXL { toggleXL() }
                 status = "READY"
+                if xl == "XL connected" && !client.xlRunning {
+                    client.disconnectXL()
+                    xl = "Connect XL"
+                    wantsXL = false
+                    deckWarning = "XL disconnected. Check the queue before reconnecting."
+                }
                 if pending.isEmpty { try await Task.sleep(for: .milliseconds(80)) }
             }
         } catch {
@@ -52,6 +89,7 @@ final class Console: ObservableObject {
             client.stop()
             snapshot = nil
             pending.removeAll()
+            xl = "Connect XL"
             status = "ENGINE FAULT"
             notice = "Check the Python environment and restart the cue engine."
         }
@@ -94,6 +132,12 @@ struct Dashboard: View {
                 Text("EVS Cue").font(.title2.bold())
                 Text("M2 DEV").font(.caption.monospaced()).foregroundStyle(.secondary)
                 Spacer()
+                Button { model.toggleXL() } label: {
+                    Label(model.xl, systemImage: "square.grid.3x3.fill")
+                }
+                .tint(model.xl == "XL connected" ? Color.mint : Color.secondary)
+                .disabled(model.status != "READY" || model.xl == "Connecting…")
+                .help(model.xl == "XL connected" ? "Disconnect XL" : "Connect Stream Deck XL")
                 Circle().fill(model.status == "READY" ? Color.mint : Color.orange).frame(width: 8)
                 Text(model.status).font(.system(.caption, design: .monospaced).bold())
                 Menu {
@@ -101,6 +145,13 @@ struct Dashboard: View {
                 } label: { Image(systemName: "gearshape") }
                 .menuStyle(.borderlessButton).fixedSize().help("Setup")
             }.frame(height: 32)
+            if !model.deckWarning.isEmpty {
+                HStack {
+                    Text(model.deckWarning)
+                    Spacer()
+                    Button("Dismiss") { model.deckWarning = "" }
+                }.foregroundStyle(.orange)
+            }
             if !model.notice.isEmpty {
                 HStack {
                     Text(model.notice)

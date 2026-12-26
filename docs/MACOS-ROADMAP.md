@@ -120,7 +120,7 @@ Detta är projektets levande roadmap. Uppdatera status per ID vid varje uppfölj
 | 06.07 | Konfigurerbara knapplayouter | Hög | Ej påbörjat |
 | 06.08 | Återanvända befintlig knappgrafik | Hög | Ej påbörjat |
 | 06.09 | Setup Page | Hög | Pågår |
-| 06.10 | Cue Page | Hög | Pågår |
+| 06.10 | Cue Page | Hög | Klart |
 | 06.11 | Restart Cue Engine-knapp | Hög | Ej påbörjat |
 | 06.12 | Tre sekunders nedräkning vid omstart | Hög | Ej påbörjat |
 | 06.13 | Automatisk återanslutning vid USB-avbrott | Hög | Ej påbörjat |
@@ -231,12 +231,12 @@ Preliminär uppskattning. Fysiska långtidstester tillkommer.
 | Status | Antal |
 |---|---:|
 | Totalt | 132 |
-| Pågår | 19 |
+| Pågår | 18 |
 | Förslag | 6 |
 | Beslutat | 3 |
 | Ej påbörjat | 70 |
 | Fysisk test | 18 |
-| Klart | 16 |
+| Klart | 17 |
 
 ## Test 2026-12-25
 
@@ -250,8 +250,10 @@ Preliminär uppskattning. Fysiska långtidstester tillkommer.
 
 SwiftUI-panelen startade på Apple Silicon med en egen Python-process på en ledig lokal port. RED → GREEN → BLUE visades i ordning. Retur avancerade till GREEN och CLEAR tömde kön. Omstart via kugghjulet rensade YELLOW och återgick till READY i samma fönster. Alla 24 befintliga tester och två Mac-tester godkändes. Utvecklingsbygget kräver lokal Python. XL-testet ovan gäller M1.
 
+06.02, 06.06, 06.10 – **Connect XL** kopplar en separat XL-process till samma autentiserade kö som SwiftUI. Fysiskt test godkänt. RED från panelen, GREEN och NEXT från XL gav GREEN som enda cue. Operatören bekräftade räknaren 1 → 2 → 1. CLEAR i panelen gav Standby. 27 tester godkända. USB-återanslutning och ny anslutning efter motoromstart återstår att verifiera.
+
 ## Nästa steg
 
-1. M2 – anslut Stream Deck till samma kö som SwiftUI och komplettera inställningar och felhantering.
+1. M2 – komplettera inställningar och felhantering samt verifiera XL efter motoromstart.
 2. USB-återanslutning är uppskjuten. Mini, Standard och fysisk Pi-regression återstår från M1.
 3. Följ upp Elgato-konflikten och val av målplattform. Följ upp roadmap i Software Development Weekly.

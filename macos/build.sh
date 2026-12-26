@@ -9,7 +9,7 @@ res="$out/Contents/Resources"
 mkdir -p "$out/Contents/MacOS" "$res/backend/macos"
 swiftc -parse-as-library -target "$(uname -m)-apple-macosx14.0" macos/Sources/EVSCue/*.swift -o "$out/Contents/MacOS/EVSCue"
 cp app.py deck_layout.py github_release.py update_package.py version.json "$res/backend/"
-cp macos/native.py "$res/backend/macos/"
+cp macos/native.py macos/poc.py macos/xl.py "$res/backend/macos/"
 printf '%s\n%s\n' "$python" "$deps" > "$res/runtime.txt"
 cat > "$out/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>

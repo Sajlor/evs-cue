@@ -64,3 +64,56 @@ class NativeTest(unittest.TestCase):
         self.assertEqual(read().json()["queue"], initial["buttons"][1:])
         self.assertEqual(post("clear").status_code, 200)
         self.assertEqual(read().json()["queue"], [])
+
+    def test_xl_and_dashboard_share_one_fifo(self):
+        from threading import Event
+        from unittest.mock import Mock, patch
+        from macos import xl
+
+        self.client.headers["X-EVS-Session"] = self.token
+        self.client.auth = ("admin", self.token)
+
+        def dashboard(action):
+            response = self.client.post(self.url + "action", timeout=2,
+                                        json={"action": action, "index": 0})
+            response.raise_for_status()
+
+        def names():
+            state = self.client.get(self.url + "state", timeout=2).json()
+            return [cue["name"] for cue in state["queue"]]
+
+        deck = Mock()
+        deck.deck_type.return_value = "Stream Deck XL"
+        deck.key_count.return_value = 32
+        stop = Event()
+        ready = Mock()
+        actions = iter([1, 30, "clear", None])
+        counts = []
+
+        def step(_):
+            action = next(actions)
+            if action is None:
+                self.assertEqual(names(), [])
+                stop.set()
+            elif action == "clear":
+                self.assertEqual(names(), ["GREEN"])
+                dashboard(action)
+            else:
+                callback = deck.set_key_callback.call_args.args[0]
+                callback(deck, action, True)
+                callback(deck, action, False)
+
+        def paint(_, face):
+            if face[0] == "next":
+                counts.append(face[1])
+            return b"key"
+
+        dashboard("add")
+        with patch("StreamDeck.DeviceManager.DeviceManager") as manager, \
+                patch("macos.poc.time.sleep", step), patch("macos.poc.render", paint):
+            manager.return_value.enumerate.return_value = [deck]
+            from urllib.parse import urlparse
+            xl.connect(urlparse(self.url).port, self.token, stop, ready)
+        self.assertEqual(counts, ["NEXT\n1", "NEXT\n2", "NEXT\n1", "NEXT\n0"])
+        ready.assert_called_once()
+        deck.close.assert_called_once()

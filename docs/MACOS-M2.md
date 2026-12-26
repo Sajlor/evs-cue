@@ -1,6 +1,6 @@
 # EVS Cue for macOS • M2 developer build
 
-This is a local SwiftUI console for an isolated cue queue. The app launches its own copy of the shared Python engine. It does not connect to a Pi or take ownership of USB devices.
+This is a local SwiftUI console for an isolated cue queue. The app launches its own copy of the shared Python engine. A physical Stream Deck XL can operate the same queue. No Pi connection is required.
 
 ## Build and launch
 
@@ -23,6 +23,14 @@ Open macos/Package.swift in Xcode to edit or compile the Swift target. Use the b
 4. Add YELLOW. In the gear menu, choose Restart Cue Engine and confirm. The window stays open. The new engine should show READY with an empty queue.
 5. Closing the window quits the app. Queue contents are volatile. The Mac data directory is ~/Library/Application Support/EVS Cue. The engine reads existing compatible settings on startup. A native settings editor is pending.
 
+## Connect the Stream Deck XL
+
+Install native HIDAPI (for example with `brew install hidapi`) alongside the Python requirements. Connect one XL and quit Elgato Stream Deck if it owns the device. Select **Connect XL** in the dashboard. The app opens the Cue page and reports **XL connected** after painting the keys. Click that button again to release the device. An unavailable XL leaves the dashboard usable. The app never terminates Elgato.
+
+Add RED in the dashboard. The physical NEXT key should show 1. Press GREEN on the XL, check that GREEN appears under UP NEXT and press NEXT. GREEN should become current and the count should return to 1. CLEAR from either surface empties the shared queue. Setup on the deck opens a single Cue return key.
+
+Swift passes the active engine port and credential to a separate XL process over a private pipe. The worker polls the same state and posts authenticated actions in press order. No local bypass or second server is used. On manual engine restart the app requests a new connection if the XL was active. USB hotplug recovery remains deferred. Select Connect XL to retry manually.
+
 ## Process and failure behaviour
 
 Swift launches macos.native with a dedicated stdin pipe. Waitress selects an available IPv4 loopback port and sends it and a random per-process credential to Swift over stdout. Only GET /api/state and POST /api/action are exposed. Both require the session header. Writes also use the existing Flask Basic authentication. The Pi worker bypass is disabled. EOF on stdin tells the child to exit.
@@ -36,4 +44,4 @@ The console sends commands in order and refreshes state after each write. An unc
 .venv/bin/python3 -m unittest macos.test_poc macos.test_native
 ```
 
-On 2026-12-26 all 26 tests passed on Mac. The native window also passed operator checks 1–4. The M1 Deck process uses a separate endpoint and cannot operate this queue. Integrating a dedicated Deck client, automatic crash recovery, external monitor output and standalone Python packaging remain open. USB reconnection testing is deferred. No hardware power controls are available.
+On 2026-12-26 all 27 tests passed on Mac. The native window also passed operator checks 1–4. The M1 Deck process uses a separate endpoint and cannot operate this queue. The integrated M2 XL passed the mixed dashboard and physical key check above, with CLEAR issued from SwiftUI. Automatic crash recovery, external monitor output and standalone Python packaging remain open. USB reconnection testing is deferred. No hardware power controls are available.
