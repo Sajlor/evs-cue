@@ -254,10 +254,10 @@ SwiftUI-panelen startade på Apple Silicon med en egen Python-process på en led
 
 03.07, 04.01, 04.08, 05.01 – NEP-logotyp, klocka, totalt antal och de sju första färgraderna i en lista enligt Pi. Monitorläge i samma fönster. Åtta köposter och NEXT verifierade i SwiftUI. Namn och logotyp kan ändras och återställas. 28 tester godkända inklusive PNG, JPEG och namn via API. Separat monitorfönster återstår.
 
-04.08, 06.07 – separat NEP-fönster för färger, namn, ordning, modellvisa layouter och placering av Setup, NEXT och CLEAR. Namn och logotyp nås i samma fönster. Förhandsvisning med XL ansluten kontrollerad. 29 Python- och 3 Swift-tester godkända. Sparad XL-layout verifierad mot config.json och fysisk enhet. Tangenterna 1, 2, 3, 8, 9 och 11 gav BLUE, RED, CYAN, SILVER och GREEN i rätt ordning. Tangent 3 var tom och gav ingen cue. Endast standardnamn användes.
+04.08, 06.07 – separat NEP-fönster för färger, namn, ordning, modellvisa layouter och placering av Setup, NEXT och CLEAR. Namn och logotyp nås i samma fönster. Förhandsvisning med XL ansluten kontrollerad. 29 Python- och 3 Swift-tester godkända. Sparad XL-layout verifierad mot config.json och fysisk enhet. Tangenterna 1, 2, 3, 8, 9 och 11 gav BLUE, RED, CYAN, SILVER och GREEN i rätt ordning. Tangent 3 var tom och gav ingen cue. Vid separat namnprov visades REPLAY och CAM 2 korrekt på fysisk XL och i kön i rätt ordning. Köade namn behölls när BLUE och RED återställdes. Konfigurationen verifierades mot kopian före testet.
 
 ## Nästa steg
 
-1. M2 – verifiera egna namn och XL efter motoromstart.
+1. M2 – verifiera XL efter motoromstart.
 2. USB-återanslutning är uppskjuten. Mini, Standard och fysisk Pi-regression återstår från M1.
 3. Följ upp Elgato-konflikten och val av målplattform. Följ upp roadmap i Software Development Weekly.
